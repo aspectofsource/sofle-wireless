@@ -301,10 +301,11 @@
 &trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
                 &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans
             >;
-            // Right knob = Ableton zoom (- / +). TO TEST in Ableton.
+            // Right knob = selected Ableton fader/knob down/up (arrow keys, 1 dB per click).
+            // Hold Shift while turning for fine steps (0.1 dB).
             sensor-bindings =
                 <&inc_dec_kp C_VOL_DN C_VOL_UP>,
-                <&inc_dec_kp LBKT RBKT>;
+                <&inc_dec_kp DOWN UP>;
         };
 
         num_layer {
