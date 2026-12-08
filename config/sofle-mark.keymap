@@ -284,11 +284,11 @@
 //                     Undo/Redo          123/LIVE           Shift      Ctrl       Bksp      Space      AltGr      Shift      NAV/MOUSE           PrtSc
                        &ht LC(Y) LC(W)    &lt_tog NUM LIVE   &kp LSHFT  &kp LCTRL  &bksp     &kp SPACE  &kp RALT   &kp RSHFT  &lt_tog NAV MOUSE   &ht PSCRN LA(PSCRN)
             >;
-            // Left knob: volume. Right knob: word by word (Ctrl+Left/Right).
+            // Left knob: volume. Right knob: letter by letter (Left/Right arrow).
             // On these Sofles the first binding is a counter-clockwise turn.
             sensor-bindings =
                 <&inc_dec_kp C_VOL_DN C_VOL_UP>,
-                <&inc_dec_kp LC(LEFT) LC(RIGHT)>;
+                <&inc_dec_kp LEFT RIGHT>;
         };
 
         live_layer {
