@@ -19,7 +19,7 @@
 // Layers: 0 AZERTY, 1 LIVE, 2 123, 3 NAV, 4 BT, 5 MOUSE, 6 AGR.
 //
 // NOT decided yet (to discuss with Mark): the Mac shortcuts. The Windows-only ones
-// (Win+..., Alt+Tab, Alt+F4, Task Manager, emoji panel, F2/F5/F11 on Shift + number row)
+// (Win+..., Alt+Tab, Alt+F4, Task Manager, emoji panel)
 // do nothing in this version, so they can't trigger a wrong Mac command.
 // The Ctrl thumb key is now Cmd; Ctrl = NAV + that same thumb key (to be looked at again later).
 
@@ -128,17 +128,17 @@
 
         // ---- Base layer: normal / Shift (as AFNOR on Windows) ----
         SH(b_at,    &kp LS(N2),            &kp LS(N3))                      // @  #
-        SH(b_agr,   &dk D_GRAVE A,         &dk D_GRAVE LS(A))               // à  À
-        SH(b_eacu,  &dk D_ACUTE E,         &dk D_ACUTE LS(E))               // é  É
-        SH(b_egrv,  &dk D_GRAVE E,         &dk D_GRAVE LS(E))               // è  È
-        SH(b_ecir,  &dk D_CIRC E,          &dk D_CIRC LS(E))                // ê  Ê
-        // ( ) ‘ ’ « »: with Shift these were Windows shortcuts -> nothing for now.
-        SH(b_lpar,  &kp LS(N9),            &none)                           // (
-        SH(b_rpar,  &kp LS(N0),            &none)                           // )
-        SH(b_lsq,   &kp LA(RBKT),          &none)                           // ‘
-        SH(b_rsq,   &kp LS(LA(RBKT)),      &none)                           // ’
-        SH(b_lgui,  &kp LA(BSLH),          &none)                           // «
-        SH(b_rgui,  &kp LS(LA(BSLH)),      &none)                           // »
+        SH(b_agr,   &dk D_GRAVE A,         &kp N1)                          // à  1
+        SH(b_eacu,  &dk D_ACUTE E,         &kp N2)                          // é  2
+        SH(b_egrv,  &dk D_GRAVE E,         &kp N3)                          // è  3
+        SH(b_ecir,  &dk D_CIRC E,          &kp N4)                          // ê  4
+        // Shift + the number row = digits, as on AZERTY. À É È Ê: AltGr + Shift.
+        SH(b_lpar,  &kp LS(N9),            &kp N5)                          // (  5
+        SH(b_rpar,  &kp LS(N0),            &kp N6)                          // )  6
+        SH(b_lsq,   &kp LA(RBKT),          &kp N7)                          // ‘  7
+        SH(b_rsq,   &kp LS(LA(RBKT)),      &kp N8)                          // ’  8
+        SH(b_lgui,  &kp LA(BSLH),          &kp N9)                          // «  9
+        SH(b_rgui,  &kp LS(LA(BSLH)),      &kp N0)                          // »  0
         SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
         SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
         // Cmd + the + key = Tab with Cmd held: Cmd-Tab (switch apps).
@@ -301,7 +301,7 @@
         azerty_layer {
             display-name = "AZERTY";
             bindings = <
-//  @            à         é         è         ê         (                                     )          ‘          ’          «           »          '
+//  @ #         à 1       é 2       è 3       ê 4       ( 5                                   ) 6        ‘ 7        ’ 8        « 9         » 0        ' "
 &b_at            &b_agr    &b_eacu   &b_egrv   &b_ecir   &b_lpar                               &b_rpar    &b_lsq     &b_rsq     &b_lgui     &b_rgui    &b_apos
 //  +            Q         Z         D         R         T                                     Y          U          I          O           P          -
 //               Ergo-L swaps: A<->Q (step 1) and E<->D (step 2), same places as on Windows.
