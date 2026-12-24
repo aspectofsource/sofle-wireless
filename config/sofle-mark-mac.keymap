@@ -16,12 +16,13 @@
 //   right half 6-11, 18-23, 30-35, 44-49; encoder presses 42 (left) and 43 (right);
 //   left thumbs 50-54 (outer -> inner), right thumbs 55-59 (inner -> outer).
 //
-// Layers: 0 AZERTY, 1 LIVE, 2 123, 3 NAV, 4 BT, 5 MOUSE, 6 AGR.
+// Layers: 0 AZERTY, 1 FN, 2 BT, 3 AGR.
 //
-// NOT decided yet (to discuss with Mark): the Mac shortcuts. The Windows-only ones
-// (Win+..., Alt+Tab, Alt+F4, Task Manager, emoji panel, F2/F5/F11 on Shift + number row)
-// do nothing in this version, so they can't trigger a wrong Mac command.
-// The Ctrl thumb key is now Cmd; Ctrl = NAV + that same thumb key (to be looked at again later).
+// Thumbs (24 Dec 2026), like the Mac's own order:
+//   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
+//   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
+// The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
+// Mac setting needed once: Keyboard Shortcuts > Spotlight > Show Apps = F18 (Fn + a).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -38,12 +39,9 @@
 #include "tkl_brightness.dtsi"
 
 #define AZERTY 0
-#define LIVE 1
-#define NUM 2
-#define NAV 3
-#define BT 4
-#define MOUSE 5
-#define AGR 6
+#define FN 1
+#define BT 2
+#define AGR 3
 
 // One key, two characters: normal / with Shift (Shift itself is not sent with the second).
 #define SH(name, normal, shifted) \
@@ -67,12 +65,6 @@
         wheel_step: wheel_step {
             compatible = "zmk,behavior-wheel-step";
             #binding-cells = <1>;
-        };
-        // Right knob in the MOUSE layer: mouse wheel (counter-clockwise = scroll up).
-        knob_scroll: knob_scroll {
-            compatible = "zmk,behavior-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            bindings = <&wheel_step 1>, <&wheel_step (-1)>;
         };
         // Right knob in the base layer: letter by letter (Left/Right).
         // With Shift held: word by word (Mac: Option+Left/Right; Windows was Ctrl);
@@ -107,14 +99,14 @@
             bindings = <&kp>, <&kp>;
         };
 
-        // Layer key: hold = layer while held, tap = switch a layer on/off.
-        // 123/LIVE: hold 123, tap LIVE.   NAV/MOUSE: hold NAV, tap MOUSE.
-        lt_tog: lt_tog {
+        // PrtSc key: tap = Cmd+Shift+4 (drag a zone),
+        // hold = Cmd+Shift+4 then Space (click a window).
+        impr: impr {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&mo>, <&tog>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <250>;
+            bindings = <&shot_win>, <&kp>;
         };
 
         // Bluetooth "forget" keys only work after a 1 second hold.
@@ -128,30 +120,51 @@
 
         // ---- Base layer: normal / Shift (as AFNOR on Windows) ----
         SH(b_at,    &kp LS(N2),            &kp LS(N3))                      // @  #
-        SH(b_agr,   &dk D_GRAVE A,         &dk D_GRAVE LS(A))               // à  À
-        SH(b_eacu,  &dk D_ACUTE E,         &dk D_ACUTE LS(E))               // é  É
-        SH(b_egrv,  &dk D_GRAVE E,         &dk D_GRAVE LS(E))               // è  È
-        SH(b_ecir,  &dk D_CIRC E,          &dk D_CIRC LS(E))                // ê  Ê
-        // ( ) ‘ ’ « »: with Shift these were Windows shortcuts -> nothing for now.
-        SH(b_lpar,  &kp LS(N9),            &none)                           // (
-        SH(b_rpar,  &kp LS(N0),            &none)                           // )
-        SH(b_lsq,   &kp LA(RBKT),          &none)                           // ‘
-        SH(b_rsq,   &kp LS(LA(RBKT)),      &none)                           // ’
-        SH(b_lgui,  &kp LA(BSLH),          &none)                           // «
-        SH(b_rgui,  &kp LS(LA(BSLH)),      &none)                           // »
+        SH(b_agr,   &dk D_GRAVE A,         &kp N1)                          // à  1
+        SH(b_eacu,  &dk D_ACUTE E,         &kp N2)                          // é  2
+        SH(b_egrv,  &dk D_GRAVE E,         &kp N3)                          // è  3
+        SH(b_ecir,  &dk D_CIRC E,          &kp N4)                          // ê  4
+        // Shift + the number row = digits, as on AZERTY. À É È Ê: AltGr + Shift.
+        SH(b_lpar,  &kp LS(N9),            &kp N5)                          // (  5
+        SH(b_rpar,  &kp LS(N0),            &kp N6)                          // )  6
+        SH(b_lsq,   &kp LA(RBKT),          &kp N7)                          // ‘  7
+        SH(b_rsq,   &kp LS(LA(RBKT)),      &kp N8)                          // ’  8
+        SH(b_lgui,  &kp LA(BSLH),          &kp N9)                          // «  9
+        SH(b_rgui,  &kp LS(LA(BSLH)),      &kp N0)                          // »  0
         SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
         SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
-        // Cmd + the + key = Tab with Cmd held: Cmd-Tab (switch apps).
-        // Keep holding Cmd and tap + again to go further; add Shift to go back.
-        // (Zoom in stays on Cmd + Shift + ; which is Cmd + =.)
-        cmd_plus: cmd_plus {
+        SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
+        // The - key (left) with Cmd:  Cmd + -  = Cmd-Tab (switch apps; keep Cmd held,
+        //                              tap - again to go further)
+        //                             Cmd + Shift + - = zoom out (Cmd + -)
+        cm_minus: cm_minus {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&b_plus>, <&kp TAB>;
+            bindings = <&kp TAB>, <&kp MINUS>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        cmd_minus: cmd_minus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&b_minus>, <&cm_minus>;
             mods = <(MOD_LGUI|MOD_RGUI)>;
             keep-mods = <(MOD_LGUI|MOD_RGUI)>;
         };
-        SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
+        // The + key (right) with Cmd:  Cmd + +  = Cmd + Shift + = (zoom in in most apps)
+        //                             Cmd + Shift + + = zoom in (Cmd + =)
+        cm_plus: cm_plus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(EQUAL)>, <&kp EQUAL>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        cmd_plus: cmd_plus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&b_plus>, <&cm_plus>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
         SH(b_star,  &kp LS(N8),            &none)                           // *  (½: not on the Mac)
         SH(b_slash, &kp FSLH,              &kp BSLH)                        // /  \ .
         SH(b_less,  &kp LS(COMMA),         &kp LS(DOT))                     // <  >
@@ -200,9 +213,9 @@
         //   Bksp                    = Backspace
         //   Left Shift + Bksp       = delete word to the left  (Option+Bksp)
         //   Right Shift + Bksp      = delete word to the right (Option+Fwd Delete)
-        //   Ctrl + Bksp             = Delete (forward)
-        //   Left Shift + Ctrl + Bksp  = delete to line start (Cmd+Bksp)
-        //   Right Shift + Ctrl + Bksp = Insert (no Insert on the Mac: nothing)
+        //   Cmd + Bksp              = Delete (forward)  [so Cmd+Bksp no longer = Move to Trash in Finder]
+        //   Left Shift + Cmd + Bksp   = delete to line start (Cmd+Bksp)
+        //   Right Shift + Cmd + Bksp  = nothing
         bs_rs: bs_rs {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
@@ -231,11 +244,22 @@
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
             bindings = <&bs_sh>, <&bs_ctl>;
-            mods = <(MOD_LCTL|MOD_RCTL)>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
         };
     };
 
     macros {
+        // Window screenshot: Cmd+Shift+4, wait for the crosshair, then Space.
+        shot_win: shot_win {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings
+                = <&macro_param_1to1>
+                , <&macro_tap &kp MACRO_PLACEHOLDER>
+                , <&macro_wait_time 400>
+                , <&macro_tap &kp SPACE>
+                ;
+        };
         // Mac dead key + letter: &dk <dead key> <letter>, e.g. &dk LA(E) E = é.
         dk: dk {
             compatible = "zmk,behavior-macro-two-param";
@@ -257,7 +281,7 @@
     combos {
         compatible = "zmk,combos";
 
-        // Enter = Backspace + Space (both thumbs). Shift+Enter: hold Shift, then the combo.
+        // Enter = Backspace + Space (both thumbs). Cmd+Enter: hold Cmd, then the combo.
         combo_enter {
             timeout-ms = <40>;
             key-positions = <54 55>;
@@ -266,7 +290,7 @@
         // Caps Lock = both Shifts.
         combo_caps {
             timeout-ms = <50>;
-            key-positions = <52 57>;
+            key-positions = <53 56>;
             bindings = <&kp CAPS>;
         };
         // Esc = @ + à
@@ -275,23 +299,11 @@
             key-positions = <0 1>;
             bindings = <&kp ESC>;
         };
-        // Tab = + + Q
-        combo_tab {
-            timeout-ms = <40>;
-            key-positions = <12 13>;
-            bindings = <&kp TAB>;
-        };
-        // BT layer = 123 key + NAV key together (hold both, then use the left hand).
+        // BT layer = Option + Fn together (hold both, then use the left hand).
         combo_bt {
             timeout-ms = <50>;
             key-positions = <51 58>;
             bindings = <&mo BT>;
-        };
-        // Alt (= Option on the Mac) = < + W (stays held while you hold both)
-        combo_alt {
-            timeout-ms = <40>;
-            key-positions = <36 37>;
-            bindings = <&kp LALT>;
         };
     };
 
@@ -301,17 +313,17 @@
         azerty_layer {
             display-name = "AZERTY";
             bindings = <
-//  @            à         é         è         ê         (                                     )          ‘          ’          «           »          '
+//  @ #         à 1       é 2       è 3       ê 4       ( 5                                   ) 6        ‘ 7        ’ 8        « 9         » 0        ' "
 &b_at            &b_agr    &b_eacu   &b_egrv   &b_ecir   &b_lpar                               &b_rpar    &b_lsq     &b_rsq     &b_lgui     &b_rgui    &b_apos
-//  +            Q         Z         D         R         T                                     Y          U          I          O           P          -
+//  - –          Q         Z         D         R         T                                     Y          U          I          O           P          + ±
 //               Ergo-L swaps: A<->Q (step 1) and E<->D (step 2), same places as on Windows.
-&cmd_plus        &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &b_minus
-//  *            A         S         E         F         G                                     H          J          K          L           M          /
-&b_star          &kp A     &kp S     &kp E     &kp F     &kp G                                 &kp H      &kp J      &kp K      &kp L       &kp M      &b_slash
+&cmd_minus       &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &cmd_plus
+//  / \          A         S         E         F         G                                     H          J          K          L           M          *
+&b_slash         &kp A     &kp S     &kp E     &kp F     &kp G                                 &kp H      &kp J      &kp K      &kp L       &kp M      &b_star
 //  <            W         X         C         V         B     [left knob]    [right knob]     N          .          ,          :           ;          ^
 &b_less          &kp W     &kp X     &kp C     &kp V     &kp B &ht C_MUTE C_PP &ht END HOME    &kp N      &b_dot     &b_comma   &b_colon    &b_semi    &b_circ
-//                     Undo/Redo (Cmd)    123/LIVE           Shift      Cmd        Bksp      Space      AltGr      Shift      NAV/MOUSE           PrtSc
-                       &ht LG(LS(Z)) LG(Z) &lt_tog NUM LIVE  &kp LSHFT  &kp LGUI   &bksp     &kp SPACE  &mo AGR    &kp RSHFT  &lt_tog NAV MOUSE   &ht PSCRN LA(PSCRN)
+//                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Fn         PrtSc
+                       &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo FN     &impr LG(LS(N4)) LG(LS(N4))
             >;
             // Left knob: volume. Right knob: letter by letter, with Shift word by word.
             // On these Sofles the first binding is a counter-clockwise turn.
@@ -320,61 +332,26 @@
                 <&knob_text>;
         };
 
-        live_layer {
-            display-name = "LIVE";
-            // Placeholder: Ableton controls still to design. Tap the 123/LIVE key again to leave.
+        fn_layer {
+            display-name = "Fn";
+            // Hold the Fn thumb key. Empty keys do nothing.
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans
-            >;
-            // Right knob = selected Ableton fader/knob down/up (arrow keys, 1 dB per click).
-            // Hold Shift while turning for fine steps (0.1 dB).
-            sensor-bindings =
-                <&inc_dec_kp C_VOL_DN C_VOL_UP>,
-                <&inc_dec_kp DOWN UP>;
-        };
-
-        num_layer {
-            display-name = "123";
-            // Right half like the TI-36X Pro. Same places as on Windows.
-            bindings = <
-//                                                                    ,          (          )          ÷ (/)      %
-&trans  &trans  &trans  &trans  &trans  &trans                 &none  &kp COMMA  &kp LS(N9) &kp LS(N0) &kp FSLH   &kp LS(N5)
-//                                                                    7          8          9          × (*)      ^
-&trans  &trans  &trans  &trans  &trans  &trans                 &none  &kp N7     &kp N8     &kp N9     &kp LS(N8) &kp LS(N6)
-//                                                                    4          5          6          − (-)      √
-&trans  &trans  &trans  &trans  &trans  &trans                 &none  &kp N4     &kp N5     &kp N6     &kp MINUS  &kp LA(V)
-//                                                                    1          2          3          +          π
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans &none  &kp N1     &kp N2     &kp N3     &kp LS(EQUAL) &kp LA(P)
-//                                                    (angled)  Space      0           .       Enter
-                &trans  &trans  &trans  &trans  &trans  &none   &kp SPACE  &kp N0      &kp DOT &kp RET
-            >;
-        };
-
-        nav_layer {
-            display-name = "NAV";
-            // Arrows, Tab and the Cmd key (top-left) work. The Windows shortcuts are empty
-            // for now (Mac versions still to decide). F1-F12 are in the MOUSE layer.
-            bindings = <
-//  @: Cmd    (à-»: were Win+1..0 taskbar apps)                                                                        (': was Explorer)
-&kp LGUI      &none     &none     &none     &none     &none                                  &none     &none     &none     &none     &none     &none
-//  (+)       (Q)       Z: Tab    E: ↑      (R)       (T: was Alt+Tab)                       (Y)       (U)       (I)       (O)       (P)
-&trans        &trans    &kp TAB   &kp UP    &none     &none                                  &trans    &trans    &none     &trans    &none     &trans
-//  (*)       (A)       S: ←      D: ↓      F: →      (G)                                    (H)       (J)       (K)       (L)       (M)       (/)
-&trans        &none     &kp LEFT  &kp DOWN  &kp RIGHT &none                                  &trans    &trans    &trans    &none     &trans    &trans
-//  (<)       (W)       (X)       (C)       (V)       (B)
-&trans        &none     &none     &trans    &none     &none     &trans          &trans      &trans    &trans    &trans    &trans    &trans    &trans
-//                                          Ctrl (on the Cmd thumb)
-                        &trans    &trans    &trans    &kp LCTRL &trans          &trans      &trans    &trans    &trans    &trans
+//  F1           F2        F3        F4        F5        F6                                    F7         F8         F9         F10         F11        F12
+&kp F1           &kp F2    &kp F3    &kp F4    &kp F5    &kp F6                                &kp F7     &kp F8     &kp F9     &kp F10     &kp F11    &kp F12
+//  -: Tab       (q)       (z)       d: ↑      (r)       (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
+&kp TAB          &none     &none     &kp UP    &none     &none                                 &none      &none      &none      &none       &kp LC(LG(F))   &none
+//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   (h)        (j)        (k)        (l)         m: Mission Control  (*)
+&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &none      &none      &none      &none       &kp LC(UP) &none
+//  (<)          (w)       (x)       (c)       v: lock   b: desktop  [left knob] [right knob]  (n)        (.)        (,)        (:)         (;)        (^)
+&none            &none     &none     &none     &kp LC(LG(Q)) &kp F11 &trans     &trans         &none      &none      &none      &none       &none      &none
+//                     thumbs unchanged (so Ctrl + Fn + ... and Option + Fn still work)
+                       &trans     &trans     &trans     &trans     &trans    &trans     &trans     &trans     &trans     &trans
             >;
         };
 
         bt_layer {
             display-name = "BT";
-            // From TheKeebLab's layer 3. Hold the 123 key + NAV key together, release to leave.
+            // From TheKeebLab's layer 3. Hold Option + Fn together, release to leave.
             // "Forget" keys (top-left, and under it) need a 1 second hold.
             bindings = <
 &bt_safe BT_CLR_CMD 0  &bt BT_SEL 0   &bt BT_SEL 1   &bt BT_SEL 2   &bt BT_SEL 3   &bt BT_SEL 4             &none  &none  &none  &none  &none  &none
@@ -385,29 +362,6 @@
             >;
         };
 
-        mouse_layer {
-            display-name = "MOUSE";
-            // Tap the NAV key to switch on, tap it again to switch off.
-            // Left hand moves (like the arrows in NAV), T / G scroll (same column), right hand clicks.
-            // Left thumbs, X C V and the bottom row stay normal. Right Space = left click (hold it to drag).
-            bindings = <
-//  F1-F12 on the number row.
-&kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6                         &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12
-//              (Z)     E: ↑           (R)    T: scroll up                      U: back I: scroll ↑  O: forward
-&trans  &none   &none   &mmv MOVE_UP   &none  &msc SCRL_UP                &none  &mkp MB4  &msc SCRL_UP  &mkp MB5  &none  &none
-//              (A)     S: ←    D: ↓    F: →    G: scroll down            H     J: left click  K: middle  L: right click
-&trans  &none   &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &msc SCRL_DOWN    &none  &mkp LCLK  &mkp MCLK  &mkp RCLK  &none  &none
-//              W X C V B normal                                          ,: scroll ↓
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans            &none  &none  &msc SCRL_DOWN  &none  &none  &none
-//                                                        Space: left click
-                &trans  &trans  &trans  &trans  &trans    &mkp LCLK  &none  &trans  &trans  &trans
-            >;
-            // Right knob = mouse wheel.
-            sensor-bindings =
-                <&inc_dec_kp C_VOL_DN C_VOL_UP>,
-                <&knob_scroll>;
-        };
-
         agr_layer {
             display-name = "AltGr";
             // Hold the AltGr thumb key: the same AltGr characters as on Windows.
@@ -415,10 +369,10 @@
             bindings = <
 //  (˘)          § À       ´ É       ` È       & Ê       [                                     ]          (¯)        _ —        “ ‹         ” ›        °
 &none            &g_1      &g_2      &g_3      &g_4      &g_5                                  &g_6       &none      &g_8       &g_9        &g_0       &g_apos
-//  † ‡          (θ)       £         $         ®         { ™                                   }          ù Ù        (˙)        œ Œ         % ‰        (−)
-&g_plus          &none     &g_z      &g_d      &g_r      &g_t                                  &g_y       &g_u       &none      &g_o        &g_p       &none
-//  (× ¼)        æ Æ       ß         €         (¤)       (µ)                                   (h)        (j)        (k)        |           ∞          ÷ √
-&none            &g_a      &g_s      &g_e      &none     &none                                 &none      &none      &none      &g_l        &g_m       &g_slash
+//  (- key)      (θ)       £         $         ®         { ™                                   }          ù Ù        (˙)        œ Œ         % ‰        † ‡ (+ key)
+&none            &none     &g_z      &g_d      &g_r      &g_t                                  &g_y       &g_u       &none      &g_o        &g_p       &g_plus
+//  ÷ √ (/ key)  æ Æ       ß         €         (¤)       (µ)                                   (h)        (j)        (k)        |           ∞          (* key)
+&g_slash         &g_a      &g_s      &g_e      &none     &none                                 &none      &none      &none      &g_l        &g_m       &none
 //  ≤ ≥          (ʒ)       ©         ç Ç       (¸)       (b)   [left knob]    [right knob]     ~ (dead)   ¿          ¡          ·           ≠          (ˇ)
 &g_less          &none     &g_x      &g_c      &none     &none &trans         &trans           &g_n       &g_dot     &g_comma   &g_colon    &g_semi    &none
 //                                                                          nbsp (Option+Space)
