@@ -21,7 +21,7 @@
 // NOT decided yet (to discuss with Mark): the Mac shortcuts. The Windows-only ones
 // (Win+..., Alt+Tab, Alt+F4, Task Manager, emoji panel, F2/F5/F11 on Shift + number row)
 // do nothing in this version, so they can't trigger a wrong Mac command.
-// The Ctrl thumb key is still Ctrl (not Cmd).
+// The Ctrl thumb key is now Cmd; Ctrl = NAV + that same thumb key (to be looked at again later).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -141,6 +141,16 @@
         SH(b_rgui,  &kp LS(LA(BSLH)),      &none)                           // »
         SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
         SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
+        // Cmd + the + key = Tab with Cmd held: Cmd-Tab (switch apps).
+        // Keep holding Cmd and tap + again to go further; add Shift to go back.
+        // (Zoom in stays on Cmd + Shift + ; which is Cmd + =.)
+        cmd_plus: cmd_plus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&b_plus>, <&kp TAB>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
         SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
         SH(b_star,  &kp LS(N8),            &none)                           // *  (½: not on the Mac)
         SH(b_slash, &kp FSLH,              &kp BSLH)                        // /  \ .
@@ -295,13 +305,13 @@
 &b_at            &b_agr    &b_eacu   &b_egrv   &b_ecir   &b_lpar                               &b_rpar    &b_lsq     &b_rsq     &b_lgui     &b_rgui    &b_apos
 //  +            Q         Z         D         R         T                                     Y          U          I          O           P          -
 //               Ergo-L swaps: A<->Q (step 1) and E<->D (step 2), same places as on Windows.
-&b_plus          &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &b_minus
+&cmd_plus        &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &b_minus
 //  *            A         S         E         F         G                                     H          J          K          L           M          /
 &b_star          &kp A     &kp S     &kp E     &kp F     &kp G                                 &kp H      &kp J      &kp K      &kp L       &kp M      &b_slash
 //  <            W         X         C         V         B     [left knob]    [right knob]     N          .          ,          :           ;          ^
 &b_less          &kp W     &kp X     &kp C     &kp V     &kp B &ht C_MUTE C_PP &ht END HOME    &kp N      &b_dot     &b_comma   &b_colon    &b_semi    &b_circ
-//                     Undo/Redo (Cmd)    123/LIVE           Shift      Ctrl       Bksp      Space      AltGr      Shift      NAV/MOUSE           PrtSc
-                       &ht LG(LS(Z)) LG(Z) &lt_tog NUM LIVE  &kp LSHFT  &kp LCTRL  &bksp     &kp SPACE  &mo AGR    &kp RSHFT  &lt_tog NAV MOUSE   &ht PSCRN LA(PSCRN)
+//                     Undo/Redo (Cmd)    123/LIVE           Shift      Cmd        Bksp      Space      AltGr      Shift      NAV/MOUSE           PrtSc
+                       &ht LG(LS(Z)) LG(Z) &lt_tog NUM LIVE  &kp LSHFT  &kp LGUI   &bksp     &kp SPACE  &mo AGR    &kp RSHFT  &lt_tog NAV MOUSE   &ht PSCRN LA(PSCRN)
             >;
             // Left knob: volume. Right knob: letter by letter, with Shift word by word.
             // On these Sofles the first binding is a counter-clockwise turn.
@@ -357,7 +367,8 @@
 &trans        &none     &kp LEFT  &kp DOWN  &kp RIGHT &none                                  &trans    &trans    &trans    &none     &trans    &trans
 //  (<)       (W)       (X)       (C)       (V)       (B)
 &trans        &none     &none     &trans    &none     &none     &trans          &trans      &trans    &trans    &trans    &trans    &trans    &trans
-                        &trans    &trans    &trans    &trans    &trans          &trans      &trans    &trans    &trans    &trans
+//                                          Ctrl (on the Cmd thumb)
+                        &trans    &trans    &trans    &kp LCTRL &trans          &trans      &trans    &trans    &trans    &trans
             >;
         };
 
