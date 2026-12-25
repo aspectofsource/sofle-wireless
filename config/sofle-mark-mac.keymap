@@ -24,7 +24,7 @@
 // The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
 // Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
 // Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b), Switch to Desktop 2..13 =
-// Ctrl + top row (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…"
+// Fn + top row (Ctrl+Option+Cmd + 1..9, 0, -, =), 14 = Fn + h (..+H, Rappels), 15 = Fn + n (..+N, Notes); App Shortcuts > "Réglages Système…"
 // = Fn + r (Ctrl+Option+Cmd+R). » + ' = Cmd+E (eject in the Finder), no setting needed.
 
 #include <behaviors.dtsi>
@@ -54,13 +54,13 @@
         mods = <(MOD_LSFT|MOD_RSFT)>; \
     };
 
-// Ctrl + a top-row key = jump to an app's desktop: sends a "secret" Ctrl+Option+Cmd
-// shortcut that the Mac links to "Passer au Bureau 2..13" (Mission Control).
-#define CT(name, normal, signal) \
+// Ctrl + a top-row key = F1..F12 (Ctrl itself is not sent).
+// (The apps are on Fn + top row.)
+#define CT(name, normal, fkey) \
     name: name { \
         compatible = "zmk,behavior-mod-morph"; \
         #binding-cells = <0>; \
-        bindings = <normal>, <&kp LC(LA(LG(signal)))>; \
+        bindings = <normal>, <&kp fkey>; \
         mods = <(MOD_LCTL|MOD_RCTL)>; \
     };
 
@@ -144,21 +144,19 @@
         SH(b_lgui,  &kp LA(BSLH),          &kp N9)                          // «  9
         SH(b_rgui,  &kp LS(LA(BSLH)),      &kp N0)                          // »  0
         SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
-        // Ctrl + top row = apps (set up in Raccourcis on the Mac):
-        //  @ Finder  à Claude  é Obsidian  è Safari  ê Mail  ( Calendrier
-        //  ) Live    ‘ Roon    ’ YouTube   « WhatsApp  » Monkeytype  ' App Store
-        CT(c_at,   &b_at,   N1)
-        CT(c_agr,  &b_agr,  N2)
-        CT(c_eacu, &b_eacu, N3)
-        CT(c_egrv, &b_egrv, N4)
-        CT(c_ecir, &b_ecir, N5)
-        CT(c_lpar, &b_lpar, N6)
-        CT(c_rpar, &b_rpar, N7)
-        CT(c_lsq,  &b_lsq,  N8)
-        CT(c_rsq,  &b_rsq,  N9)
-        CT(c_lgui, &b_lgui, N0)
-        CT(c_rgui, &b_rgui, MINUS)
-        CT(c_apos, &b_apos, EQUAL)
+        // Ctrl + top row = F1 .. F12
+        CT(c_at,   &b_at,   F1)
+        CT(c_agr,  &b_agr,  F2)
+        CT(c_eacu, &b_eacu, F3)
+        CT(c_egrv, &b_egrv, F4)
+        CT(c_ecir, &b_ecir, F5)
+        CT(c_lpar, &b_lpar, F6)
+        CT(c_rpar, &b_rpar, F7)
+        CT(c_lsq,  &b_lsq,  F8)
+        CT(c_rsq,  &b_rsq,  F9)
+        CT(c_lgui, &b_lgui, F10)
+        CT(c_rgui, &b_rgui, F11)
+        CT(c_apos, &b_apos, F12)
         SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
         SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
         // The - key (left) with Cmd:  Cmd + -  = Cmd-Tab (switch apps; keep Cmd held,
@@ -369,14 +367,15 @@
             display-name = "Fn";
             // Hold the Fn thumb key. Empty keys do nothing.
             bindings = <
-//  F1           F2        F3        F4        F5        F6                                    F7         F8         F9         F10         F11        F12
-&kp F1           &kp F2    &kp F3    &kp F4    &kp F5    &kp F6                                &kp F7     &kp F8     &kp F9     &kp F10     &kp F11    &kp F12
+//  Fn + top row = apps: Ctrl+Option+Cmd + 1..9, 0, -, = (Mac: "Passer au Bureau 2..13")
+//  @ Finder    à Claude    é Obsidian  è Safari    ê Mail      ( Calendrier                     ) Live     ‘ Roon     ’ YouTube  « WhatsApp  » Monkeytype ' Terminal
+&kp LC(LA(LG(N1))) &kp LC(LA(LG(N2))) &kp LC(LA(LG(N3))) &kp LC(LA(LG(N4))) &kp LC(LA(LG(N5))) &kp LC(LA(LG(N6)))   &kp LC(LA(LG(N7))) &kp LC(LA(LG(N8))) &kp LC(LA(LG(N9))) &kp LC(LA(LG(N0))) &kp LC(LA(LG(MINUS))) &kp LC(LA(LG(EQUAL)))
 //  -: Tab       (q)       (z)       d: ↑      r: Settings (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
 &kp TAB          &none     &none     &kp UP    &kp LC(LA(LG(R))) &none                         &none      &none      &none      &none       &kp LC(LG(F))   &none
-//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   (h)        j: desk ←  (k)        l: desk →   m: Mission Control  (*)
-&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &none      &kp LC(LEFT) &none    &kp LC(RIGHT) &kp LC(UP) &none
-//  (<)          (w)       x: BT reset (hold 1 s)  (c)  v: lock   b: desktop [left knob] [right knob]  (n)  (.)  (,)  (:)  (;)  (^)
-&none            &none     &bt_safe BT_CLR_CMD 0 &none &kp LC(LG(Q)) &desk &trans     &trans         &none      &none      &none      &none       &none      &none
+//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   h: Rappels (desktop 14)  j: desk ←  (k)  l: desk →   m: Mission Control  (*)
+&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &kp LC(LA(LG(H))) &kp LC(LEFT) &none    &kp LC(RIGHT) &kp LC(UP) &none
+//  (<)          (w)       x: BT reset (hold 1 s)  (c)  v: lock   b: desktop [left knob] [right knob]  n: Notes (desktop 15)  (.)  (,)  (:)  (;)  (^)
+&none            &none     &bt_safe BT_CLR_CMD 0 &none &kp LC(LG(Q)) &desk &trans     &trans         &kp LC(LA(LG(N)))      &none      &none      &none       &none      &none
 //                     thumbs unchanged (so Ctrl + Fn + ... still works); Fn + Bksp does nothing
                        &trans     &trans     &trans     &trans     &none     &trans     &trans     &trans     &trans     &trans
             >;
