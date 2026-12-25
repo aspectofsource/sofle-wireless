@@ -22,7 +22,9 @@
 //   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
 //   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
 // The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
-// Mac setting needed once: Keyboard Shortcuts > Spotlight > Show Apps = F18 (Fn + a).
+// Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
+// Switch to Desktop 1 = F19, Show Desktop = F17 (Fn + b); Raccourcis: one "Open app"
+// shortcut per app with Ctrl+Option+Cmd + 1..9, 0, -, = (Ctrl + top row) and T (Fn + t).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -50,6 +52,16 @@
         #binding-cells = <0>; \
         bindings = <normal>, <shifted>; \
         mods = <(MOD_LSFT|MOD_RSFT)>; \
+    };
+
+// Ctrl + a top-row key = open an app: sends a "secret" Ctrl+Option+Cmd shortcut
+// that the Mac's Shortcuts app (Raccourcis) links to "Open app ...".
+#define CT(name, normal, signal) \
+    name: name { \
+        compatible = "zmk,behavior-mod-morph"; \
+        #binding-cells = <0>; \
+        bindings = <normal>, <&kp LC(LA(LG(signal)))>; \
+        mods = <(MOD_LCTL|MOD_RCTL)>; \
     };
 
 // Mac dead keys (Option + key, then the letter)
@@ -132,6 +144,21 @@
         SH(b_lgui,  &kp LA(BSLH),          &kp N9)                          // «  9
         SH(b_rgui,  &kp LS(LA(BSLH)),      &kp N0)                          // »  0
         SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
+        // Ctrl + top row = apps (set up in Raccourcis on the Mac):
+        //  @ Finder  à Claude  é Obsidian  è Safari  ê Mail  ( Calendrier
+        //  ) Live    ‘ Roon    ’ YouTube   « WhatsApp  » Monkeytype  ' App Store
+        CT(c_at,   &b_at,   N1)
+        CT(c_agr,  &b_agr,  N2)
+        CT(c_eacu, &b_eacu, N3)
+        CT(c_egrv, &b_egrv, N4)
+        CT(c_ecir, &b_ecir, N5)
+        CT(c_lpar, &b_lpar, N6)
+        CT(c_rpar, &b_rpar, N7)
+        CT(c_lsq,  &b_lsq,  N8)
+        CT(c_rsq,  &b_rsq,  N9)
+        CT(c_lgui, &b_lgui, N0)
+        CT(c_rgui, &b_rgui, MINUS)
+        CT(c_apos, &b_apos, EQUAL)
         SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
         SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
         // The - key (left) with Cmd:  Cmd + -  = Cmd-Tab (switch apps; keep Cmd held,
@@ -249,6 +276,17 @@
     };
 
     macros {
+        // Fn + b: go to Desktop 1 (F19 = "Passer au bureau 1"), wait, then show the
+        // desktop (F17 = "Afficher le bureau"). Works from full-screen apps too.
+        desk: desk {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings
+                = <&macro_tap &kp F19>
+                , <&macro_wait_time 500>
+                , <&macro_tap &kp F17>
+                ;
+        };
         // Window screenshot: Cmd+Shift+4, wait for the crosshair, then Space.
         shot_win: shot_win {
             compatible = "zmk,behavior-macro-one-param";
@@ -314,7 +352,7 @@
             display-name = "AZERTY";
             bindings = <
 //  @ #         à 1       é 2       è 3       ê 4       ( 5                                   ) 6        ‘ 7        ’ 8        « 9         » 0        ' "
-&b_at            &b_agr    &b_eacu   &b_egrv   &b_ecir   &b_lpar                               &b_rpar    &b_lsq     &b_rsq     &b_lgui     &b_rgui    &b_apos
+&c_at            &c_agr    &c_eacu   &c_egrv   &c_ecir   &c_lpar                               &c_rpar    &c_lsq     &c_rsq     &c_lgui     &c_rgui    &c_apos
 //  - –          Q         Z         D         R         T                                     Y          U          I          O           P          + ±
 //               Ergo-L swaps: A<->Q (step 1) and E<->D (step 2), same places as on Windows.
 &cmd_minus       &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &cmd_plus
@@ -338,12 +376,12 @@
             bindings = <
 //  F1           F2        F3        F4        F5        F6                                    F7         F8         F9         F10         F11        F12
 &kp F1           &kp F2    &kp F3    &kp F4    &kp F5    &kp F6                                &kp F7     &kp F8     &kp F9     &kp F10     &kp F11    &kp F12
-//  -: Tab       (q)       (z)       d: ↑      (r)       (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
-&kp TAB          &none     &none     &kp UP    &none     &none                                 &none      &none      &none      &none       &kp LC(LG(F))   &none
+//  -: Tab       (q)       (z)       d: ↑      (r)       t: Terminal                                (y)        (u)        (i)        (o)         p: full screen  (+)
+&kp TAB          &none     &none     &kp UP    &none     &kp LC(LA(LG(T)))                     &none      &none      &none      &none       &kp LC(LG(F))   &none
 //  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   (h)        (j)        (k)        (l)         m: Mission Control  (*)
 &none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &none      &none      &none      &none       &kp LC(UP) &none
-//  (<)          (w)       (x)       (c)       v: lock   b: desktop  [left knob] [right knob]  (n)        (.)        (,)        (:)         (;)        (^)
-&none            &none     &none     &none     &kp LC(LG(Q)) &kp F11 &trans     &trans         &none      &none      &none      &none       &none      &none
+//  (<)          (w)       (x)       (c)       v: lock   b: desktop [left knob] [right knob]  (n)        (.)        (,)        (:)         (;)        (^)
+&none            &none     &none     &none     &kp LC(LG(Q)) &desk &trans     &trans         &none      &none      &none      &none       &none      &none
 //                     thumbs unchanged (so Ctrl + Fn + ... and Option + Fn still work)
                        &trans     &trans     &trans     &trans     &trans    &trans     &trans     &trans     &trans     &trans
             >;
