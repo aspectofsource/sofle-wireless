@@ -25,7 +25,7 @@
 // Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
 // Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b), Switch to Desktop 2..13 =
 // Ctrl + top row (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…"
-// = Fn + r (Ctrl+Option+Cmd+R); Raccourcis "Éjecter les disques" = » + ' (Ctrl+Option+Cmd+E).
+// = Fn + r (Ctrl+Option+Cmd+R). » + ' = Cmd+E (eject in the Finder), no setting needed.
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -332,12 +332,11 @@
             key-positions = <0 1>;
             bindings = <&kp ESC>;
         };
-        // Eject = » + ' (sends Ctrl+Option+Cmd+E; on the Mac a Raccourci
-        // "Éjecter les disques" ejects the disks attached to the Mac).
+        // Eject = » + ' (sends Cmd+E: in the Finder, ejects the selected disk).
         combo_eject {
             timeout-ms = <40>;
             key-positions = <10 11>;
-            bindings = <&kp LC(LA(LG(E)))>;
+            bindings = <&kp LG(E)>;
         };
     };
 
