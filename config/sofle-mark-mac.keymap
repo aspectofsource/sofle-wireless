@@ -23,7 +23,7 @@
 //   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
 // The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
 // Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
-// Switch to Desktop 1 = F19, Show Desktop = F17 (Fn + b); Raccourcis: one "Open app"
+// Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b); Raccourcis: one "Open app"
 // shortcut per app with Ctrl+Option+Cmd + 1..9, 0, -, = (Ctrl + top row) and T (Fn + t).
 
 #include <behaviors.dtsi>
@@ -277,14 +277,14 @@
 
     macros {
         // Fn + b: go to Desktop 1 (F19 = "Passer au bureau 1"), wait, then show the
-        // desktop (F17 = "Afficher le bureau"). Works from full-screen apps too.
+        // desktop (F11 = "Afficher le bureau"). Works from full-screen apps too.
         desk: desk {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             bindings
                 = <&macro_tap &kp F19>
                 , <&macro_wait_time 500>
-                , <&macro_tap &kp F17>
+                , <&macro_tap &kp F11>
                 ;
         };
         // Window screenshot: Cmd+Shift+4, wait for the crosshair, then Space.
