@@ -16,15 +16,16 @@
 //   right half 6-11, 18-23, 30-35, 44-49; encoder presses 42 (left) and 43 (right);
 //   left thumbs 50-54 (outer -> inner), right thumbs 55-59 (inner -> outer).
 //
-// Layers: 0 AZERTY, 1 FN, 2 BT, 3 AGR.
+// Layers: 0 AZERTY, 1 FN, 2 AGR.
 //
 // Thumbs (24 Dec 2026), like the Mac's own order:
 //   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
 //   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
 // The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
 // Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
-// Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b); Raccourcis: one "Open app"
-// shortcut per app with Ctrl+Option+Cmd + 1..9, 0, -, = (Ctrl + top row) and T (Fn + t).
+// Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b), Switch to Desktop 2..13 =
+// Ctrl + top row (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…"
+// = Fn + r (Ctrl+Option+Cmd+R); Raccourcis "Éjecter les disques" = » + ' (Ctrl+Option+Cmd+E).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -42,8 +43,7 @@
 
 #define AZERTY 0
 #define FN 1
-#define BT 2
-#define AGR 3
+#define AGR 2
 
 // One key, two characters: normal / with Shift (Shift itself is not sent with the second).
 #define SH(name, normal, shifted) \
@@ -54,8 +54,8 @@
         mods = <(MOD_LSFT|MOD_RSFT)>; \
     };
 
-// Ctrl + a top-row key = open an app: sends a "secret" Ctrl+Option+Cmd shortcut
-// that the Mac's Shortcuts app (Raccourcis) links to "Open app ...".
+// Ctrl + a top-row key = jump to an app's desktop: sends a "secret" Ctrl+Option+Cmd
+// shortcut that the Mac links to "Passer au Bureau 2..13" (Mission Control).
 #define CT(name, normal, signal) \
     name: name { \
         compatible = "zmk,behavior-mod-morph"; \
@@ -236,13 +236,13 @@
         SH(g_colon, &kp LS(LA(N9)),        &none)                           // ·
         SH(g_semi,  &none,                 &kp LA(EQUAL))                   // (≃ not on the Mac)  ≠
 
-        // ---- Backspace family (Mac versions of the same functions) ----
-        //   Bksp                    = Backspace
-        //   Left Shift + Bksp       = delete word to the left  (Option+Bksp)
-        //   Right Shift + Bksp      = delete word to the right (Option+Fwd Delete)
-        //   Cmd + Bksp              = Delete (forward)  [so Cmd+Bksp no longer = Move to Trash in Finder]
-        //   Left Shift + Cmd + Bksp   = delete to line start (Cmd+Bksp)
-        //   Right Shift + Cmd + Bksp  = nothing
+        // ---- Backspace family (Mac) ----
+        //   Bksp                  = Backspace
+        //   Left Shift + Bksp     = delete word to the left  (Option+Bksp)
+        //   Right Shift + Bksp    = delete word to the right (Option+Fwd Delete)
+        //   AltGr + Bksp          = Delete (forward)        [in the AltGr layer]
+        //   Cmd + Bksp            = the Mac's own Cmd+Bksp (line start / Finder: Move to Trash)
+        //   Shift + Cmd + Bksp    = nothing (safety: no Empty Trash / Delete Immediately)
         bs_rs: bs_rs {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
@@ -255,23 +255,18 @@
             bindings = <&bs_rs>, <&kp LA(BSPC)>;
             mods = <(MOD_LSFT)>;
         };
-        bs_crs: bs_crs {
+        bs_cmd: bs_cmd {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&kp DEL>, <&none>;
-            mods = <(MOD_RSFT)>;
-        };
-        bs_ctl: bs_ctl {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&bs_crs>, <&kp LG(BSPC)>;
-            mods = <(MOD_LSFT)>;
+            bindings = <&kp BSPC>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
         };
         bksp: bksp {
             compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings = <&bs_sh>, <&bs_ctl>;
+            bindings = <&bs_sh>, <&bs_cmd>;
             mods = <(MOD_LGUI|MOD_RGUI)>;
+            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
         };
     };
 
@@ -337,11 +332,12 @@
             key-positions = <0 1>;
             bindings = <&kp ESC>;
         };
-        // BT layer = Option + Fn together (hold both, then use the left hand).
-        combo_bt {
-            timeout-ms = <50>;
-            key-positions = <51 58>;
-            bindings = <&mo BT>;
+        // Eject = » + ' (sends Ctrl+Option+Cmd+E; on the Mac a Raccourci
+        // "Éjecter les disques" ejects the disks attached to the Mac).
+        combo_eject {
+            timeout-ms = <40>;
+            key-positions = <10 11>;
+            bindings = <&kp LC(LA(LG(E)))>;
         };
     };
 
@@ -376,27 +372,14 @@
             bindings = <
 //  F1           F2        F3        F4        F5        F6                                    F7         F8         F9         F10         F11        F12
 &kp F1           &kp F2    &kp F3    &kp F4    &kp F5    &kp F6                                &kp F7     &kp F8     &kp F9     &kp F10     &kp F11    &kp F12
-//  -: Tab       (q)       (z)       d: ↑      (r)       t: Terminal                                (y)        (u)        (i)        (o)         p: full screen  (+)
-&kp TAB          &none     &none     &kp UP    &none     &kp LC(LA(LG(T)))                     &none      &none      &none      &none       &kp LC(LG(F))   &none
-//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   (h)        (j)        (k)        (l)         m: Mission Control  (*)
-&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &none      &none      &none      &none       &kp LC(UP) &none
-//  (<)          (w)       (x)       (c)       v: lock   b: desktop [left knob] [right knob]  (n)        (.)        (,)        (:)         (;)        (^)
-&none            &none     &none     &none     &kp LC(LG(Q)) &desk &trans     &trans         &none      &none      &none      &none       &none      &none
-//                     thumbs unchanged (so Ctrl + Fn + ... and Option + Fn still work)
-                       &trans     &trans     &trans     &trans     &trans    &trans     &trans     &trans     &trans     &trans
-            >;
-        };
-
-        bt_layer {
-            display-name = "BT";
-            // From TheKeebLab's layer 3. Hold Option + Fn together, release to leave.
-            // "Forget" keys (top-left, and under it) need a 1 second hold.
-            bindings = <
-&bt_safe BT_CLR_CMD 0  &bt BT_SEL 0   &bt BT_SEL 1   &bt BT_SEL 2   &bt BT_SEL 3   &bt BT_SEL 4             &none  &none  &none  &none  &none  &none
-&bt_safe BT_CLR_ALL_CMD 0 &bt BT_DISC 0  &bt BT_DISC 1  &bt BT_DISC 2  &bt BT_DISC 3  &bt BT_DISC 4            &none  &none  &none  &none  &none  &none
-&none                  &out OUT_USB   &out OUT_BLE   &scr_bri       &kp K_SLEEP    &none                    &none  &none  &none  &none  &none  &none
-&none                  &none          &none          &none          &none          &none  &trans  &trans    &none  &none  &none  &none  &none  &none
-                                      &none          &none          &none          &none  &none   &none     &none  &none  &trans &none
+//  -: Tab       (q)       (z)       d: ↑      r: Settings (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
+&kp TAB          &none     &none     &kp UP    &kp LC(LA(LG(R))) &none                         &none      &none      &none      &none       &kp LC(LG(F))   &none
+//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   (h)        j: desk ←  (k)        l: desk →   m: Mission Control  (*)
+&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &none      &kp LC(LEFT) &none    &kp LC(RIGHT) &kp LC(UP) &none
+//  (<)          (w)       x: BT reset (hold 1 s)  (c)  v: lock   b: desktop [left knob] [right knob]  (n)  (.)  (,)  (:)  (;)  (^)
+&none            &none     &bt_safe BT_CLR_CMD 0 &none &kp LC(LG(Q)) &desk &trans     &trans         &none      &none      &none      &none       &none      &none
+//                     thumbs unchanged (so Ctrl + Fn + ... still works); Fn + Bksp does nothing
+                       &trans     &trans     &trans     &trans     &none     &trans     &trans     &trans     &trans     &trans
             >;
         };
 
@@ -413,8 +396,8 @@
 &g_slash         &g_a      &g_s      &g_e      &none     &none                                 &none      &none      &none      &g_l        &g_m       &none
 //  ≤ ≥          (ʒ)       ©         ç Ç       (¸)       (b)   [left knob]    [right knob]     ~ (dead)   ¿          ¡          ·           ≠          (ˇ)
 &g_less          &none     &g_x      &g_c      &none     &none &trans         &trans           &g_n       &g_dot     &g_comma   &g_colon    &g_semi    &none
-//                                                                          nbsp (Option+Space)
-                       &trans             &trans             &trans     &trans     &trans    &kp LA(SPACE) &trans  &trans     &trans              &trans
+//                                                              Bksp: Delete (forward)  nbsp (Option+Space)
+                       &trans             &trans             &trans     &trans     &kp DEL   &kp LA(SPACE) &trans  &trans     &trans              &trans
             >;
         };
 
