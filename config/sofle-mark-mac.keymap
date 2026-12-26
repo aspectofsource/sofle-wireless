@@ -159,22 +159,8 @@
         SH(e_minus, &kp MINUS,             &kp LS(FSLH))                    // -  ?
         SH(e_dot,   &kp DOT,               &kp LS(SEMI))                    // .  :
         SH(e_comma, &kp COMMA,             &kp SEMI)                        // ,  ;
-        // The - key with Cmd:  Cmd + -  = Cmd-Tab (switch apps; keep Cmd held, tap - again)
-        //                      Cmd + Shift + - = zoom out (Cmd + -)
-        // (Zoom in: Cmd + AltGr + f (=) or Cmd + AltGr + r (+).)
-        cm_minus: cm_minus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp TAB>, <&kp MINUS>;
-            mods = <(MOD_LSFT|MOD_RSFT)>;
-        };
-        cmd_minus: cmd_minus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&e_minus>, <&cm_minus>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
+        // Apps: Cmd + Tab (key left of Q), back: Cmd + Shift + Tab.
+        // Zoom: in = Cmd + AltGr + r (+), out = Cmd + AltGr + t (-).
 
         // ---- ★ layer (Ergo-L 1dk): normal / with Shift ----
         SH(s_1,     &kp LS(LA(W)),         &kp LS(LA(N0)))                  // „  ‚
@@ -309,7 +295,7 @@
 //  Caps (temp)  A         S         E         N         F                                     L          R          T          I           U          Enter (temporary)
 &kp CAPS         &kp A     &kp S     &kp E     &kp N     &kp F                                 &kp L      &kp R      &kp T      &kp I       &kp U      &kp RET
 //  Shift (temp) Z         X         - ?       V         B     [left knob]    [right knob]     . :        H          G          , ;         K          Shift (temporary)
-&kp LSHFT        &kp Z     &kp X     &cmd_minus &kp V    &kp B &ht C_MUTE C_PP &ht END HOME    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
+&kp LSHFT        &kp Z     &kp X     &e_minus   &kp V    &kp B &ht C_MUTE C_PP &ht END HOME    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
 //                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Fn         PrtSc
                        &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo FN     &impr LG(LS(N4)) LG(LS(N4))
             >;
