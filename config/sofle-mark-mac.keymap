@@ -1,31 +1,35 @@
-// Mark's Sofle for the Mac mini: the same layout as on Windows (AFNOR AZERTY with the
-// Ergo-L swaps A<->Q and E<->D), but the Mac stays on the "Dutch" (Nederlands) QWERTY
-// input source, so the Magic Keyboard keeps working for everyone.
+// Mark's Sofle for the Mac mini: Ergo-L (ergol.org) done in the firmware, while the Mac
+// stays on the "Dutch" (Nederlands) QWERTY input source, so the Magic Keyboard keeps
+// working for everyone. Wallpaper: "Fond Sofle Ergo-L" (26 Dec 2026).
 //
 // How to read this file
 // - The keyboard sends US key codes; macOS "Dutch" turns them into characters.
 //   Dutch = US layout, except Option-2 = € and Option-Shift-2 = ™ (swapped).
-// - A character that has no key of its own on the Mac (à, é, è, ê, ù and capitals)
-//   is typed with the Mac's own dead key, invisibly: é = Option-e, then e.
-//   You press the same key as on Windows; the Sofle sends the two steps.
+// - Accents come from the Ergo-L dead key ★ (STAR layer, one shot). The Sofle types
+//   them with the Mac's own dead keys, invisibly: ★ s = é = Option-e, then e.
 // - The comment above each row shows what you see on screen.
-// - AltGr is a layer here (AGR), because the Mac has no AltGr. In that layer every key
-//   gives what AltGr (and AltGr+Shift) gave on Windows. Characters the Mac cannot type
-//   with the Dutch input source are empty (&none); they are listed in the PR.
+// - AltGr is a layer here (AGR), because the Mac has no AltGr: Ergo-L's code symbols.
+//   Characters the Mac cannot type with the Dutch input source are left out.
 // - Key positions (for combos): left half 0-5, 12-17, 24-29, 36-41;
 //   right half 6-11, 18-23, 30-35, 44-49; encoder presses 42 (left) and 43 (right);
 //   left thumbs 50-54 (outer -> inner), right thumbs 55-59 (inner -> outer).
 //
-// Layers: 0 AZERTY, 1 FN, 2 AGR.
+// Layers: 0 Ergo-L base, 1 MAC (right thumb, Apple Globe-style), 2 AltGr (Ergo-L code symbols), 3 ★ (Ergo-L dead key, one shot).
+// Ergo-L via the firmware: the Mac stays on "Néerlandais", so the Magic Keyboard keeps working as is.
 //
 // Thumbs (24 Dec 2026), like the Mac's own order:
 //   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
-//   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
-// The wallpapers "Fond Sofle Mac" and "Fond Sofle Mac Fn" show this file.
-// Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
-// Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b), Switch to Desktop 2..13 =
-// Fn + top row (Ctrl+Option+Cmd + 1..9, 0, -, =), 14 = Fn + h (..+H, Rappels), 15 = Fn + n (..+N, Notes); App Shortcuts > "Réglages Système…"
-// = Fn + r (Ctrl+Option+Cmd+R). » + ' = Cmd+E (eject in the Finder), no setting needed.
+//   right (inner -> outer): Space, Shift, AltGr, Mac, PrtSc
+// The wallpaper "Fond Sofle Ergo-L" (title "Sofle : Ergo-L + Mac") shows this file.
+// Mac layer (hold the Mac thumb): letters follow Apple's Globe (Fn) shortcuts.
+// Mac settings needed once: Spotlight > Show Apps = F18 (Mac + Shift + a);
+// Mission Control > Show Desktop = F11 (Mac + h); Desktops 1..12 = Mac + top row
+// (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…" = Mac + ,
+// (Ctrl+Option+Cmd+R). Mac + c = Ctrl+F8 (status menus, then arrows to Control Center).
+// Signals Mark links himself on the Mac:
+// Ctrl+Option+Cmd + Q (Quick Note), N (Notification Center),
+// arrows (window left/right/top/bottom, Mac + Option + arrow). Dictation: Ctrl twice.
+// Top right key = Eject (Cmd+E in the Finder).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -33,17 +37,18 @@
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 
-// Wake-up key: top outer corner (@ / '), row pin 5, column pin 19 on both halves.
+// Wake-up key: top outer corner (Esc / Eject), row pin 5, column pin 19 on both halves.
 #define TKL_WAKE_ROW 5
 #define TKL_WAKE_COL 19
-// Switch-off: hold @ and < together for 2 seconds (base layer).
+// Switch-off: hold Esc and the left outer bottom key (Shift) together for 2 seconds.
 #define TKL_OFF_KEYS 0 36
 #include "tkl_power.dtsi"
 #include "tkl_brightness.dtsi"
 
-#define AZERTY 0
-#define FN 1
+#define BASE 0
+#define MAC 1
 #define AGR 2
+#define STAR 3
 
 // One key, two characters: normal / with Shift (Shift itself is not sent with the second).
 #define SH(name, normal, shifted) \
@@ -55,7 +60,7 @@
     };
 
 // Ctrl + a top-row key = F1..F12 (Ctrl itself is not sent).
-// (The apps are on Fn + top row.)
+// (The apps are on Mac + top row.)
 #define CT(name, normal, fkey) \
     name: name { \
         compatible = "zmk,behavior-mod-morph"; \
@@ -70,6 +75,11 @@
 #define D_CIRC  LA(I)
 #define D_UMLAUT LA(U)
 #define D_TILDE LA(N)
+
+&sl {
+    release-after-ms = <10000>;
+    quick-release;
+};
 
 / {
     behaviors {
@@ -121,6 +131,25 @@
             bindings = <&shot_win>, <&kp>;
         };
 
+        // Mac layer arrows: plain = arrow; Shift = Page Up/Down (up/down only);
+        // Option = Ctrl+Option+Cmd + arrow (window tiling signal); Ctrl passes through
+        // (Ctrl + ←/→ = desktop, Ctrl + ↑ = Mission Control, Ctrl + ↓ = app windows).
+        m_up_o: m_up_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp UP>, <&kp LC(LA(LG(UP)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_up: m_up { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&m_up_o>, <&kp PG_UP>; mods = <(MOD_LSFT|MOD_RSFT)>; };
+        m_dn_o: m_dn_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp DOWN>, <&kp LC(LA(LG(DOWN)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_dn: m_dn { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&m_dn_o>, <&kp PG_DN>; mods = <(MOD_LSFT|MOD_RSFT)>; };
+        m_lt: m_lt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp LEFT>, <&kp LC(LA(LG(LEFT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_rt: m_rt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp RIGHT>, <&kp LC(LA(LG(RIGHT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        // Mac + a = Dock (Ctrl+F3); Mac + Shift + a = Apps (F18).
+        m_a: m_a { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp LC(F3)>, <&kp F18>; mods = <(MOD_LSFT|MOD_RSFT)>; };
+
         // Bluetooth "forget" keys only work after a 1 second hold.
         bt_safe: bt_safe {
             compatible = "zmk,behavior-hold-tap";
@@ -130,109 +159,60 @@
             bindings = <&bt>, <&none>;
         };
 
-        // ---- Base layer: normal / Shift (as AFNOR on Windows) ----
-        SH(b_at,    &kp LS(N2),            &kp LS(N3))                      // @  #
-        SH(b_agr,   &dk D_GRAVE A,         &kp N1)                          // à  1
-        SH(b_eacu,  &dk D_ACUTE E,         &kp N2)                          // é  2
-        SH(b_egrv,  &dk D_GRAVE E,         &kp N3)                          // è  3
-        SH(b_ecir,  &dk D_CIRC E,          &kp N4)                          // ê  4
-        // Shift + the number row = digits, as on AZERTY. À É È Ê: AltGr + Shift.
-        SH(b_lpar,  &kp LS(N9),            &kp N5)                          // (  5
-        SH(b_rpar,  &kp LS(N0),            &kp N6)                          // )  6
-        SH(b_lsq,   &kp LA(RBKT),          &kp N7)                          // ‘  7
-        SH(b_rsq,   &kp LS(LA(RBKT)),      &kp N8)                          // ’  8
-        SH(b_lgui,  &kp LA(BSLH),          &kp N9)                          // «  9
-        SH(b_rgui,  &kp LS(LA(BSLH)),      &kp N0)                          // »  0
-        SH(b_apos,  &kp SQT,               &kp LS(SQT))                     // '  "
-        // Ctrl + top row = F1 .. F12
-        CT(c_at,   &b_at,   F1)
-        CT(c_agr,  &b_agr,  F2)
-        CT(c_eacu, &b_eacu, F3)
-        CT(c_egrv, &b_egrv, F4)
-        CT(c_ecir, &b_ecir, F5)
-        CT(c_lpar, &b_lpar, F6)
-        CT(c_rpar, &b_rpar, F7)
-        CT(c_lsq,  &b_lsq,  F8)
-        CT(c_rsq,  &b_rsq,  F9)
-        CT(c_lgui, &b_lgui, F10)
-        CT(c_rgui, &b_rgui, F11)
-        CT(c_apos, &b_apos, F12)
-        SH(b_plus,  &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
-        SH(b_minus, &kp MINUS,             &kp LA(MINUS))                   // -  –
-        // The - key (left) with Cmd:  Cmd + -  = Cmd-Tab (switch apps; keep Cmd held,
-        //                              tap - again to go further)
-        //                             Cmd + Shift + - = zoom out (Cmd + -)
-        cm_minus: cm_minus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp TAB>, <&kp MINUS>;
-            mods = <(MOD_LSFT|MOD_RSFT)>;
-        };
-        cmd_minus: cmd_minus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&b_minus>, <&cm_minus>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-        // The + key (right) with Cmd:  Cmd + +  = Cmd + Shift + = (zoom in in most apps)
-        //                             Cmd + Shift + + = zoom in (Cmd + =)
-        cm_plus: cm_plus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&kp LS(EQUAL)>, <&kp EQUAL>;
-            mods = <(MOD_LSFT|MOD_RSFT)>;
-        };
-        cmd_plus: cmd_plus {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&b_plus>, <&cm_plus>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-            keep-mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-        SH(b_star,  &kp LS(N8),            &none)                           // *  (½: not on the Mac)
-        SH(b_slash, &kp FSLH,              &kp BSLH)                        // /  \ .
-        SH(b_less,  &kp LS(COMMA),         &kp LS(DOT))                     // <  >
-        SH(b_dot,   &kp DOT,               &kp LS(FSLH))                    // .  ?
-        SH(b_comma, &kp COMMA,             &kp LS(N1))                      // ,  !
-        SH(b_colon, &kp LS(SEMI),          &kp LA(SEMI))                    // :  …
-        SH(b_semi,  &kp SEMI,              &kp EQUAL)                       // ;  =
-        SH(b_circ,  &kp D_CIRC,            &kp D_UMLAUT)                    // ^  ¨  (dead keys)
+        // ---- Ergo-L base: number row (digits direct; Shift = € « » $ % ^ & * # @) ----
+        SH(e_1,     &kp N1,                &kp LA(N2))                      // 1  €
+        SH(e_2,     &kp N2,                &kp LA(BSLH))                    // 2  «
+        SH(e_3,     &kp N3,                &kp LS(LA(BSLH)))                // 3  »
+        SH(e_9,     &kp N9,                &kp LS(N3))                      // 9  #
+        SH(e_0,     &kp N0,                &kp LS(N2))                      // 0  @
+        // Ctrl + top row = F1 .. F12 (Esc and Eject included)
+        CT(c_esc,  &kp ESC,   F1)
+        CT(c_1,    &e_1,      F2)
+        CT(c_2,    &e_2,      F3)
+        CT(c_3,    &e_3,      F4)
+        CT(c_4,    &kp N4,    F5)
+        CT(c_5,    &kp N5,    F6)
+        CT(c_6,    &kp N6,    F7)
+        CT(c_7,    &kp N7,    F8)
+        CT(c_8,    &kp N8,    F9)
+        CT(c_9,    &e_9,      F10)
+        CT(c_0,    &e_0,      F11)
+        CT(c_ej,   &kp LG(E), F12)
+        // ★ = Ergo-L dead key (one-shot layer STAR); Shift + ★ = !
+        SH(e_star,  &sl STAR,              &kp LS(N1))                      // ★  !
+        SH(e_minus, &kp MINUS,             &kp LS(FSLH))                    // -  ?
+        SH(e_dot,   &kp DOT,               &kp LS(SEMI))                    // .  :
+        SH(e_comma, &kp COMMA,             &kp SEMI)                        // ,  ;
+        // Apps: Cmd + Tab (key left of Q), back: Cmd + Shift + Tab.
+        // Zoom: in = Cmd + AltGr + r (+), out = Cmd + AltGr + t (-).
 
-        // ---- AGR layer: AltGr / AltGr+Shift (as AFNOR on Windows) ----
-        SH(g_1,     &kp LA(N6),            &dk D_GRAVE LS(A))               // §  À
-        SH(g_2,     &kp D_ACUTE,           &dk D_ACUTE LS(E))               // ´ (dead)  É
-        SH(g_3,     &kp D_GRAVE,           &dk D_GRAVE LS(E))               // ` (dead)  È
-        SH(g_4,     &kp LS(N7),            &dk D_CIRC LS(E))                // &  Ê
-        SH(g_5,     &kp LBKT,              &none)                           // [
-        SH(g_6,     &kp RBKT,              &none)                           // ]
-        SH(g_8,     &kp LS(MINUS),         &kp LS(LA(MINUS)))               // _  —
-        SH(g_9,     &kp LA(LBKT),          &kp LS(LA(N3)))                  // “  ‹
-        SH(g_0,     &kp LS(LA(LBKT)),      &kp LS(LA(N4)))                  // ”  ›
-        SH(g_apos,  &kp LS(LA(N8)),        &none)                           // °
-        SH(g_plus,  &kp LA(T),             &kp LS(LA(N7)))                  // †  ‡
-        SH(g_z,     &kp LA(N3),            &none)                           // £
-        SH(g_d,     &kp LS(N4),            &none)                           // $
-        SH(g_r,     &kp LA(R),             &none)                           // ®
-        SH(g_t,     &kp LS(LBKT),          &kp LS(LA(N2)))                  // {  ™
-        SH(g_y,     &kp LS(RBKT),          &none)                           // }
-        SH(g_u,     &dk D_GRAVE U,         &dk D_GRAVE LS(U))               // ù  Ù
-        SH(g_o,     &kp LA(Q),             &kp LS(LA(Q)))                   // œ  Œ
-        SH(g_p,     &kp LS(N5),            &kp LS(LA(R)))                   // %  ‰
-        SH(g_a,     &kp LA(SQT),           &kp LS(LA(SQT)))                 // æ  Æ
-        SH(g_s,     &kp LA(S),             &none)                           // ß
-        SH(g_e,     &kp LA(N2),            &none)                           // €
-        SH(g_l,     &kp LS(BSLH),          &none)                           // |
-        SH(g_m,     &kp LA(N5),            &none)                           // ∞
-        SH(g_slash, &kp LA(FSLH),          &kp LA(V))                       // ÷  √
-        SH(g_less,  &kp LA(COMMA),         &kp LA(DOT))                     // ≤  ≥
-        SH(g_x,     &kp LA(G),             &none)                           // ©
-        SH(g_c,     &kp LA(C),             &kp LS(LA(C)))                   // ç  Ç
-        SH(g_n,     &kp D_TILDE,           &none)                           // ~ (dead, ñ ã õ)
-        SH(g_dot,   &kp LS(LA(FSLH)),      &none)                           // ¿
-        SH(g_comma, &kp LA(N1),            &none)                           // ¡
-        SH(g_colon, &kp LS(LA(N9)),        &none)                           // ·
-        SH(g_semi,  &none,                 &kp LA(EQUAL))                   // (≃ not on the Mac)  ≠
+        // ---- ★ layer (Ergo-L 1dk): normal / with Shift ----
+        SH(s_1,     &kp LS(LA(W)),         &kp LS(LA(N0)))                  // „  ‚
+        SH(s_2,     &kp LA(LBKT),          &kp LA(RBKT))                    // “  ‘
+        SH(s_3,     &kp LS(LA(LBKT)),      &kp LS(LA(RBKT)))                // ”  ’
+        SH(s_q,     &dk D_CIRC A,          &dk D_CIRC LS(A))                // â  Â
+        SH(s_c,     &kp LA(C),             &kp LS(LA(C)))                   // ç  Ç
+        SH(s_o,     &kp LA(Q),             &kp LS(LA(Q)))                   // œ  Œ
+        SH(s_p,     &dk D_CIRC O,          &dk D_CIRC LS(O))                // ô  Ô
+        SH(s_y,     &dk D_CIRC U,          &dk D_CIRC LS(U))                // û  Û
+        SH(s_a,     &dk D_GRAVE A,         &dk D_GRAVE LS(A))               // à  À
+        SH(s_s,     &dk D_ACUTE E,         &dk D_ACUTE LS(E))               // é  É
+        SH(s_e,     &dk D_GRAVE E,         &dk D_GRAVE LS(E))               // è  È
+        SH(s_n,     &dk D_CIRC E,          &dk D_CIRC LS(E))                // ê  Ê
+        SH(s_f,     &dk D_TILDE N,         &dk D_TILDE LS(N))               // ñ  Ñ
+        SH(s_t,     &dk D_CIRC I,          &dk D_CIRC LS(I))                // î  Î
+        SH(s_i,     &dk D_UMLAUT I,        &dk D_UMLAUT LS(I))              // ï  Ï
+        SH(s_u,     &dk D_GRAVE U,         &dk D_GRAVE LS(U))               // ù  Ù
+        SH(s_z,     &kp LA(SQT),           &kp LS(LA(SQT)))                 // æ  Æ
+        SH(s_comma, &kp LS(LA(N9)),        &kp LA(N8))                      // ·  •
+
+        // ---- AltGr layer (Ergo-L code symbols): AltGr / AltGr + Shift ----
+        SH(a_c,     &kp LS(COMMA),         &kp LA(COMMA))                   // <  ≤
+        SH(a_o,     &kp LS(DOT),           &kp LA(DOT))                     // >  ≥
+        SH(a_w,     &kp LS(N5),            &kp LS(LA(E)))                   // %  ‰  (Mac NL: Option+Shift+E)
+        SH(a_f,     &kp EQUAL,             &kp LA(EQUAL))                   // =  ≠
+        SH(a_r,     &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
+        SH(a_i,     &kp FSLH,              &kp LA(FSLH))                    // /  ÷
 
         // ---- Backspace family (Mac) ----
         //   Bksp                  = Backspace
@@ -269,17 +249,6 @@
     };
 
     macros {
-        // Fn + b: go to Desktop 1 (F19 = "Passer au bureau 1"), wait, then show the
-        // desktop (F11 = "Afficher le bureau"). Works from full-screen apps too.
-        desk: desk {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings
-                = <&macro_tap &kp F19>
-                , <&macro_wait_time 500>
-                , <&macro_tap &kp F11>
-                ;
-        };
         // Window screenshot: Cmd+Shift+4, wait for the crosshair, then Space.
         shot_win: shot_win {
             compatible = "zmk,behavior-macro-one-param";
@@ -324,37 +293,24 @@
             key-positions = <53 56>;
             bindings = <&kp CAPS>;
         };
-        // Esc = @ + à
-        combo_esc {
-            timeout-ms = <40>;
-            key-positions = <0 1>;
-            bindings = <&kp ESC>;
-        };
-        // Eject = » + ' (sends Cmd+E: in the Finder, ejects the selected disk).
-        combo_eject {
-            timeout-ms = <40>;
-            key-positions = <10 11>;
-            bindings = <&kp LG(E)>;
-        };
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        azerty_layer {
-            display-name = "AZERTY";
+        base_layer {
+            display-name = "Ergo-L";
             bindings = <
-//  @ #         à 1       é 2       è 3       ê 4       ( 5                                   ) 6        ‘ 7        ’ 8        « 9         » 0        ' "
-&c_at            &c_agr    &c_eacu   &c_egrv   &c_ecir   &c_lpar                               &c_rpar    &c_lsq     &c_rsq     &c_lgui     &c_rgui    &c_apos
-//  - –          Q         Z         D         R         T                                     Y          U          I          O           P          + ±
-//               Ergo-L swaps: A<->Q (step 1) and E<->D (step 2), same places as on Windows.
-&cmd_minus       &kp Q     &kp Z     &kp D     &kp R     &kp T                                 &kp Y      &kp U      &kp I      &kp O       &kp P      &cmd_plus
-//  / \          A         S         E         F         G                                     H          J          K          L           M          *
-&b_slash         &kp A     &kp S     &kp E     &kp F     &kp G                                 &kp H      &kp J      &kp K      &kp L       &kp M      &b_star
-//  <            W         X         C         V         B     [left knob]    [right knob]     N          .          ,          :           ;          ^
-&b_less          &kp W     &kp X     &kp C     &kp V     &kp B &ht C_MUTE C_PP &ht END HOME    &kp N      &b_dot     &b_comma   &b_colon    &b_semi    &b_circ
-//                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Fn         PrtSc
-                       &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo FN     &impr LG(LS(N4)) LG(LS(N4))
+//  Esc          1 €       2 «       3 »       4 $       5 %                                   6 ^        7 &        8 *        9 #         0 @        Eject (Cmd+E)
+&c_esc           &c_1      &c_2      &c_3      &c_4      &c_5                                  &c_6       &c_7       &c_8       &c_9        &c_0       &c_ej
+//  Tab          Q         C         O         P         W                                     J          M          D          ★ !         Y          Bksp (temporary)
+&kp TAB          &kp Q     &kp C     &kp O     &kp P     &kp W                                 &kp J      &kp M      &kp D      &e_star     &kp Y      &kp BSPC
+//  Caps (temp)  A         S         E         N         F                                     L          R          T          I           U          Enter (temporary)
+&kp CAPS         &kp A     &kp S     &kp E     &kp N     &kp F                                 &kp L      &kp R      &kp T      &kp I       &kp U      &kp RET
+//  Shift (temp) Z         X         - ?       V         B     [left knob]    [right knob]     . :        H          G          , ;         K          Shift (temporary)
+&kp LSHFT        &kp Z     &kp X     &e_minus   &kp V    &kp B &ht C_MUTE C_PP &ht END HOME    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
+//                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Mac        PrtSc
+                       &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo MAC    &impr LG(LS(N4)) LG(LS(N4))
             >;
             // Left knob: volume. Right knob: letter by letter, with Shift word by word.
             // On these Sofles the first binding is a counter-clockwise turn.
@@ -363,39 +319,56 @@
                 <&knob_text>;
         };
 
-        fn_layer {
-            display-name = "Fn";
-            // Hold the Fn thumb key. Empty keys do nothing.
+        mac_layer {
+            display-name = "Mac";
+            // Hold the Mac thumb key. Letters follow Apple's Globe (Fn) key. Empty keys do nothing.
             bindings = <
-//  Fn + top row = apps: Ctrl+Option+Cmd + 1..9, 0, -, = (Mac: "Passer au Bureau 2..13")
-//  @ Finder    à Claude    é Obsidian  è Safari    ê Mail      ( Calendrier                     ) Live     ‘ Roon     ’ YouTube  « WhatsApp  » Monkeytype ' Terminal
+//  Mac + top row = desktops 1..12: Ctrl+Option+Cmd + 1..9, 0, -, =
+//  Finder     Calendrier  Rappels    Notes      Mail       Safari                              Claude     Roon       Live       YouTube    WhatsApp   Terminal
 &kp LC(LA(LG(N1))) &kp LC(LA(LG(N2))) &kp LC(LA(LG(N3))) &kp LC(LA(LG(N4))) &kp LC(LA(LG(N5))) &kp LC(LA(LG(N6)))   &kp LC(LA(LG(N7))) &kp LC(LA(LG(N8))) &kp LC(LA(LG(N9))) &kp LC(LA(LG(N0))) &kp LC(LA(LG(MINUS))) &kp LC(LA(LG(EQUAL)))
-//  -: Tab       (q)       (z)       d: ↑      r: Settings (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
-&kp TAB          &none     &none     &kp UP    &kp LC(LA(LG(R))) &none                         &none      &none      &none      &none       &kp LC(LG(F))   &none
-//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   h: Rappels (desktop 14)  j: desk ←  (k)  l: desk →   m: Mission Control  (*)
-&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &kp LC(LA(LG(H))) &kp LC(LEFT) &none    &kp LC(RIGHT) &kp LC(UP) &none
-//  (<)          (w)       x: BT reset (hold 1 s)  (c)  v: lock   b: desktop [left knob] [right knob]  n: Notes (desktop 15)  (.)  (,)  (:)  (;)  (^)
-&none            &none     &bt_safe BT_CLR_CMD 0 &none &kp LC(LG(Q)) &desk &trans     &trans         &kp LC(LA(LG(N)))      &none      &none      &none       &none      &none
-//                     thumbs unchanged (so Ctrl + Fn + ... still works); Fn + Bksp does nothing
+//  (Tab)        q: Quick Note        c: status menus (⌃F8)   (o)    (p)    (w)                   (j)        m: Mission Control  d: ↑   (★)     (y)        (Bksp)
+&none            &kp LC(LA(LG(Q)))    &kp LC(F8)           &none  &none  &none                 &none      &kp LC(UP)  &m_up      &none      &none      &none
+//  (Caps)       a: Dock / ⇧ Apps  (s)  e: emoji          n: Notifications     f: full screen  (l)        r: ←       t: ↓       i: →        (u)        (Enter)
+&none            &m_a      &none     &kp LC(LG(SPACE)) &kp LC(LA(LG(N))) &kp LC(LG(F))         &none      &m_lt      &m_dn      &m_rt       &none      &none
+//  (Shift)      (z)       (x)       (-)       v: lock   b: BT reset (hold 1 s) [knobs]        (.)        h: desktop (.)     ,: Réglages            (k)        (Shift)
+&none            &none     &none     &none     &kp LC(LG(Q)) &bt_safe BT_CLR_CMD 0 &trans &trans &none    &kp F11    &none      &kp LC(LA(LG(R)))      &none      &none
+//                     thumbs unchanged (so Ctrl / Shift / Option + Mac + ... work); Mac + Bksp does nothing
                        &trans     &trans     &trans     &trans     &none     &trans     &trans     &trans     &trans     &trans
             >;
         };
 
         agr_layer {
             display-name = "AltGr";
-            // Hold the AltGr thumb key: the same AltGr characters as on Windows.
-            // Add Shift for the AltGr+Shift ones. Empty = not possible on the Mac.
+            // Hold the AltGr thumb key: Ergo-L code symbols. Add Shift for ≤ ≥ ‰ ≠ ± ÷.
             bindings = <
-//  (˘)          § À       ´ É       ` È       & Ê       [                                     ]          (¯)        _ —        “ ‹         ” ›        °
-&none            &g_1      &g_2      &g_3      &g_4      &g_5                                  &g_6       &none      &g_8       &g_9        &g_0       &g_apos
-//  (- key)      (θ)       £         $         ®         { ™                                   }          ù Ù        (˙)        œ Œ         % ‰        † ‡ (+ key)
-&none            &none     &g_z      &g_d      &g_r      &g_t                                  &g_y       &g_u       &none      &g_o        &g_p       &g_plus
-//  ÷ √ (/ key)  æ Æ       ß         €         (¤)       (µ)                                   (h)        (j)        (k)        |           ∞          (* key)
-&g_slash         &g_a      &g_s      &g_e      &none     &none                                 &none      &none      &none      &g_l        &g_m       &none
-//  ≤ ≥          (ʒ)       ©         ç Ç       (¸)       (b)   [left knob]    [right knob]     ~ (dead)   ¿          ¡          ·           ≠          (ˇ)
-&g_less          &none     &g_x      &g_c      &none     &none &trans         &trans           &g_n       &g_dot     &g_comma   &g_colon    &g_semi    &none
+//  (Esc)        (sub/superscripts: not on the Mac) ...                                                                                     (Eject)
+&trans           &none     &none     &none     &none     &none                                 &none      &none      &none      &none       &none      &trans
+//  (Tab)        ^         < ≤       > ≥       $         % ‰                                   @          &          *          '           `          (Bksp)
+&trans           &kp LS(N6) &a_c     &a_o      &kp LS(N4) &a_w                                 &kp LS(N2) &kp LS(N7) &kp LS(N8) &kp SQT     &kp GRAVE  &trans
+//  (Caps)       {         (         )         }         = ≠                                   \          + ±        -          / ÷         "          (Enter)
+&trans           &kp LS(LBKT) &kp LS(N9) &kp LS(N0) &kp LS(RBKT) &a_f                          &kp BSLH   &a_r       &kp MINUS  &a_i        &kp LS(SQT) &trans
+//  (Shift)      ~         [         ]         _         #     [left knob]    [right knob]     |          !          ;          :           ?          (Shift)
+&trans           &kp LS(GRAVE) &kp LBKT &kp RBKT &kp LS(MINUS) &kp LS(N3) &trans  &trans       &kp LS(BSLH) &kp LS(N1) &kp SEMI &kp LS(SEMI) &kp LS(FSLH) &trans
 //                                                              Bksp: Delete (forward)  nbsp (Option+Space)
                        &trans             &trans             &trans     &trans     &kp DEL   &kp LA(SPACE) &trans  &trans     &trans              &trans
+            >;
+        };
+
+        star_layer {
+            display-name = "Star";
+            // One shot after ★: the next key gives the Ergo-L dead-key character.
+            // Keys without a ★ character type themselves.
+            bindings = <
+//  (Esc)        „ ‚       “ ‘       ” ’       ¢         ‰                                     (6)        (7)        §          ¶           °          (Eject)
+&trans           &s_1      &s_2      &s_3      &kp LA(N4) &kp LS(LA(E))                        &trans     &trans     &kp LA(N6) &kp LA(N7)  &kp LS(LA(N8)) &trans
+//  (Tab)        â         ç         œ         ô         (w)                                   (j)        µ          _          ¨ (dead)    û          (Bksp)
+&trans           &s_q      &s_c      &s_o      &s_p      &trans                                &trans     &kp LA(M)  &kp LS(MINUS) &kp D_UMLAUT &s_y     &trans
+//  (Caps)       à         é         è         ê         ñ                                     (          )          î          ï           ù          (Enter)
+&trans           &s_a      &s_s      &s_e      &s_n      &s_f                                  &kp LS(N9) &kp LS(N0) &s_t       &s_i        &s_u       &trans
+//  (Shift)      æ         ß         (-)       –         —     [left knob]    [right knob]     …          (h)        (g)        · •         (k)        (Shift)
+&trans           &s_z      &kp LA(S) &trans    &kp LA(MINUS) &kp LS(LA(MINUS)) &trans &trans  &kp LA(SEMI) &trans   &trans     &s_comma    &trans     &trans
+//                                                                        Space: ’ (French apostrophe)
+                       &trans     &trans     &trans     &trans     &trans    &kp LS(LA(RBKT)) &trans &trans    &trans     &trans
             >;
         };
 
