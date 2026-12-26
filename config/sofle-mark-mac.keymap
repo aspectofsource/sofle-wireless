@@ -25,8 +25,9 @@
 // Mac settings needed once: Spotlight > Show Apps = F18 (Mac + Shift + a);
 // Mission Control > Show Desktop = F11 (Mac + h); Desktops 1..12 = Mac + top row
 // (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…" = Mac + ,
-// (Ctrl+Option+Cmd+R). Signals Mark links himself on the Mac:
-// Ctrl+Option+Cmd + C (Control Center), Q (Quick Note), N (Notification Center),
+// (Ctrl+Option+Cmd+R). Mac + c = Ctrl+F8 (status menus, then arrows to Control Center).
+// Signals Mark links himself on the Mac:
+// Ctrl+Option+Cmd + Q (Quick Note), N (Notification Center),
 // arrows (window left/right/top/bottom, Mac + Option + arrow). Dictation: Ctrl twice.
 // Top right key = Eject (Cmd+E in the Finder).
 
@@ -325,8 +326,8 @@
 //  Mac + top row = desktops 1..12: Ctrl+Option+Cmd + 1..9, 0, -, =
 //  Finder     Calendrier  Rappels    Notes      Mail       Safari                              Claude     Roon       Live       YouTube    WhatsApp   Terminal
 &kp LC(LA(LG(N1))) &kp LC(LA(LG(N2))) &kp LC(LA(LG(N3))) &kp LC(LA(LG(N4))) &kp LC(LA(LG(N5))) &kp LC(LA(LG(N6)))   &kp LC(LA(LG(N7))) &kp LC(LA(LG(N8))) &kp LC(LA(LG(N9))) &kp LC(LA(LG(N0))) &kp LC(LA(LG(MINUS))) &kp LC(LA(LG(EQUAL)))
-//  (Tab)        q: Quick Note        c: Control Center    (o)    (p)    (w)                   (j)        m: Mission Control  d: ↑   (★)     (y)        (Bksp)
-&none            &kp LC(LA(LG(Q)))    &kp LC(LA(LG(C)))    &none  &none  &none                 &none      &kp LC(UP)  &m_up      &none      &none      &none
+//  (Tab)        q: Quick Note        c: status menus (⌃F8)   (o)    (p)    (w)                   (j)        m: Mission Control  d: ↑   (★)     (y)        (Bksp)
+&none            &kp LC(LA(LG(Q)))    &kp LC(F8)           &none  &none  &none                 &none      &kp LC(UP)  &m_up      &none      &none      &none
 //  (Caps)       a: Dock / ⇧ Apps  (s)  e: emoji          n: Notifications     f: full screen  (l)        r: ←       t: ↓       i: →        (u)        (Enter)
 &none            &m_a      &none     &kp LC(LG(SPACE)) &kp LC(LA(LG(N))) &kp LC(LG(F))         &none      &m_lt      &m_dn      &m_rt       &none      &none
 //  (Shift)      (z)       (x)       (-)       v: lock   b: BT reset (hold 1 s) [knobs]        (.)        h: desktop (.)     ,: Réglages            (k)        (Shift)
