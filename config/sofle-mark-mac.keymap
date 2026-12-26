@@ -14,17 +14,21 @@
 //   right half 6-11, 18-23, 30-35, 44-49; encoder presses 42 (left) and 43 (right);
 //   left thumbs 50-54 (outer -> inner), right thumbs 55-59 (inner -> outer).
 //
-// Layers: 0 Ergo-L base, 1 FN, 2 AltGr (Ergo-L code symbols), 3 ★ (Ergo-L dead key, one shot).
+// Layers: 0 Ergo-L base, 1 MAC (right thumb, Apple Globe-style), 2 AltGr (Ergo-L code symbols), 3 ★ (Ergo-L dead key, one shot).
 // Ergo-L via the firmware: the Mac stays on "Néerlandais", so the Magic Keyboard keeps working as is.
 //
 // Thumbs (24 Dec 2026), like the Mac's own order:
 //   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
-//   right (inner -> outer): Space, Shift, AltGr, Fn, PrtSc
-// The wallpapers "Fond Sofle Ergo-L" and "Fond Sofle Mac Fn" show this file.
-// Mac settings needed once: Spotlight > Show Apps = F18 (Fn + a); Mission Control >
-// Switch to Desktop 1 = F19, Show Desktop = F11 (Fn + b), Switch to Desktop 2..13 =
-// Fn + top row (Ctrl+Option+Cmd + 1..9, 0, -, =), 14 = Fn + h (..+H, Rappels), 15 = Fn + n (..+N, Notes); App Shortcuts > "Réglages Système…"
-// = Fn + r (Ctrl+Option+Cmd+R). Top right key = Eject (Cmd+E in the Finder).
+//   right (inner -> outer): Space, Shift, AltGr, Mac, PrtSc
+// The wallpaper "Fond Sofle Ergo-L" (title "Sofle : Ergo-L + Mac") shows this file.
+// Mac layer (hold the Mac thumb): letters follow Apple's Globe (Fn) shortcuts.
+// Mac settings needed once: Spotlight > Show Apps = F18 (Mac + Shift + a);
+// Mission Control > Show Desktop = F11 (Mac + h); Desktops 1..12 = Mac + top row
+// (Ctrl+Option+Cmd + 1..9, 0, -, =); App Shortcuts > "Réglages Système…" = Mac + ,
+// (Ctrl+Option+Cmd+R). Signals Mark links himself on the Mac:
+// Ctrl+Option+Cmd + C (Control Center), Q (Quick Note), N (Notification Center),
+// arrows (window left/right/top/bottom, Mac + Option + arrow). Dictation: Ctrl twice.
+// Top right key = Eject (Cmd+E in the Finder).
 
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
@@ -41,7 +45,7 @@
 #include "tkl_brightness.dtsi"
 
 #define BASE 0
-#define FN 1
+#define MAC 1
 #define AGR 2
 #define STAR 3
 
@@ -55,7 +59,7 @@
     };
 
 // Ctrl + a top-row key = F1..F12 (Ctrl itself is not sent).
-// (The apps are on Fn + top row.)
+// (The apps are on Mac + top row.)
 #define CT(name, normal, fkey) \
     name: name { \
         compatible = "zmk,behavior-mod-morph"; \
@@ -125,6 +129,25 @@
             tapping-term-ms = <250>;
             bindings = <&shot_win>, <&kp>;
         };
+
+        // Mac layer arrows: plain = arrow; Shift = Page Up/Down (up/down only);
+        // Option = Ctrl+Option+Cmd + arrow (window tiling signal); Ctrl passes through
+        // (Ctrl + ←/→ = desktop, Ctrl + ↑ = Mission Control, Ctrl + ↓ = app windows).
+        m_up_o: m_up_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp UP>, <&kp LC(LA(LG(UP)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_up: m_up { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&m_up_o>, <&kp PG_UP>; mods = <(MOD_LSFT|MOD_RSFT)>; };
+        m_dn_o: m_dn_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp DOWN>, <&kp LC(LA(LG(DOWN)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_dn: m_dn { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&m_dn_o>, <&kp PG_DN>; mods = <(MOD_LSFT|MOD_RSFT)>; };
+        m_lt: m_lt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp LEFT>, <&kp LC(LA(LG(LEFT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        m_rt: m_rt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp RIGHT>, <&kp LC(LA(LG(RIGHT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        // Mac + a = Dock (Ctrl+F3); Mac + Shift + a = Apps (F18).
+        m_a: m_a { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
+            bindings = <&kp LC(F3)>, <&kp F18>; mods = <(MOD_LSFT|MOD_RSFT)>; };
 
         // Bluetooth "forget" keys only work after a 1 second hold.
         bt_safe: bt_safe {
@@ -225,17 +248,6 @@
     };
 
     macros {
-        // Fn + b: go to Desktop 1 (F19 = "Passer au bureau 1"), wait, then show the
-        // desktop (F11 = "Afficher le bureau"). Works from full-screen apps too.
-        desk: desk {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings
-                = <&macro_tap &kp F19>
-                , <&macro_wait_time 500>
-                , <&macro_tap &kp F11>
-                ;
-        };
         // Window screenshot: Cmd+Shift+4, wait for the crosshair, then Space.
         shot_win: shot_win {
             compatible = "zmk,behavior-macro-one-param";
@@ -296,8 +308,8 @@
 &kp CAPS         &kp A     &kp S     &kp E     &kp N     &kp F                                 &kp L      &kp R      &kp T      &kp I       &kp U      &kp RET
 //  Shift (temp) Z         X         - ?       V         B     [left knob]    [right knob]     . :        H          G          , ;         K          Shift (temporary)
 &kp LSHFT        &kp Z     &kp X     &e_minus   &kp V    &kp B &ht C_MUTE C_PP &ht END HOME    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
-//                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Fn         PrtSc
-                       &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo FN     &impr LG(LS(N4)) LG(LS(N4))
+//                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Mac        PrtSc
+                       &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo MAC    &impr LG(LS(N4)) LG(LS(N4))
             >;
             // Left knob: volume. Right knob: letter by letter, with Shift word by word.
             // On these Sofles the first binding is a counter-clockwise turn.
@@ -306,20 +318,20 @@
                 <&knob_text>;
         };
 
-        fn_layer {
-            display-name = "Fn";
-            // Hold the Fn thumb key. Empty keys do nothing.
+        mac_layer {
+            display-name = "Mac";
+            // Hold the Mac thumb key. Letters follow Apple's Globe (Fn) key. Empty keys do nothing.
             bindings = <
-//  Fn + top row = apps: Ctrl+Option+Cmd + 1..9, 0, -, = (Mac: "Passer au Bureau 2..13")
-//  @ Finder    à Claude    é Obsidian  è Safari    ê Mail      ( Calendrier                     ) Live     ‘ Roon     ’ YouTube  « WhatsApp  » Monkeytype ' Terminal
+//  Mac + top row = desktops 1..12: Ctrl+Option+Cmd + 1..9, 0, -, =
+//  Finder     Calendrier  Rappels    Notes      Mail       Safari                              Claude     Roon       Live       YouTube    WhatsApp   Terminal
 &kp LC(LA(LG(N1))) &kp LC(LA(LG(N2))) &kp LC(LA(LG(N3))) &kp LC(LA(LG(N4))) &kp LC(LA(LG(N5))) &kp LC(LA(LG(N6)))   &kp LC(LA(LG(N7))) &kp LC(LA(LG(N8))) &kp LC(LA(LG(N9))) &kp LC(LA(LG(N0))) &kp LC(LA(LG(MINUS))) &kp LC(LA(LG(EQUAL)))
-//  -: Tab       (q)       (z)       d: ↑      r: Settings (t)                                   (y)        (u)        (i)        (o)         p: full screen  (+)
-&kp TAB          &none     &none     &kp UP    &kp LC(LA(LG(R))) &none                         &none      &none      &none      &none       &kp LC(LG(F))   &none
-//  (/)          a: Apps   s: ←      e: ↓      f: →      (g)                                   h: Rappels (desktop 14)  j: desk ←  (k)  l: desk →   m: Mission Control  (*)
-&none            &kp F18   &kp LEFT  &kp DOWN  &kp RIGHT &none                                 &kp LC(LA(LG(H))) &kp LC(LEFT) &none    &kp LC(RIGHT) &kp LC(UP) &none
-//  (<)          (w)       x: BT reset (hold 1 s)  (c)  v: lock   b: desktop [left knob] [right knob]  n: Notes (desktop 15)  (.)  (,)  (:)  (;)  (^)
-&none            &none     &bt_safe BT_CLR_CMD 0 &none &kp LC(LG(Q)) &desk &trans     &trans         &kp LC(LA(LG(N)))      &none      &none      &none       &none      &none
-//                     thumbs unchanged (so Ctrl + Fn + ... still works); Fn + Bksp does nothing
+//  (Tab)        q: Quick Note        c: Control Center    (o)    (p)    (w)                   (j)        m: Mission Control  d: ↑   (★)     (y)        (Bksp)
+&none            &kp LC(LA(LG(Q)))    &kp LC(LA(LG(C)))    &none  &none  &none                 &none      &kp LC(UP)  &m_up      &none      &none      &none
+//  (Caps)       a: Dock / ⇧ Apps  (s)  e: emoji          n: Notifications     f: full screen  (l)        r: ←       t: ↓       i: →        (u)        (Enter)
+&none            &m_a      &none     &kp LC(LG(SPACE)) &kp LC(LA(LG(N))) &kp LC(LG(F))         &none      &m_lt      &m_dn      &m_rt       &none      &none
+//  (Shift)      (z)       (x)       (-)       v: lock   b: BT reset (hold 1 s) [knobs]        (.)        h: desktop (.)     ,: Réglages            (k)        (Shift)
+&none            &none     &none     &none     &kp LC(LG(Q)) &bt_safe BT_CLR_CMD 0 &trans &trans &none    &kp F11    &none      &kp LC(LA(LG(R)))      &none      &none
+//                     thumbs unchanged (so Ctrl / Shift / Option + Mac + ... work); Mac + Bksp does nothing
                        &trans     &trans     &trans     &trans     &none     &trans     &trans     &trans     &trans     &trans
             >;
         };
