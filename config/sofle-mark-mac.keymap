@@ -185,7 +185,7 @@
         // ---- AltGr layer (Ergo-L code symbols): AltGr / AltGr + Shift ----
         SH(a_c,     &kp LS(COMMA),         &kp LA(COMMA))                   // <  ≤
         SH(a_o,     &kp LS(DOT),           &kp LA(DOT))                     // >  ≥
-        SH(a_w,     &kp LS(N5),            &kp LS(LA(R)))                   // %  ‰
+        SH(a_w,     &kp LS(N5),            &kp LS(LA(E)))                   // %  ‰  (Mac NL: Option+Shift+E)
         SH(a_f,     &kp EQUAL,             &kp LA(EQUAL))                   // =  ≠
         SH(a_r,     &kp LS(EQUAL),         &kp LS(LA(EQUAL)))               // +  ±
         SH(a_i,     &kp FSLH,              &kp LA(FSLH))                    // /  ÷
@@ -347,7 +347,7 @@
             // Keys without a ★ character type themselves.
             bindings = <
 //  (Esc)        „ ‚       “ ‘       ” ’       ¢         ‰                                     (6)        (7)        §          ¶           °          (Eject)
-&trans           &s_1      &s_2      &s_3      &kp LA(N4) &kp LS(LA(R))                        &trans     &trans     &kp LA(N6) &kp LA(N7)  &kp LS(LA(N8)) &trans
+&trans           &s_1      &s_2      &s_3      &kp LA(N4) &kp LS(LA(E))                        &trans     &trans     &kp LA(N6) &kp LA(N7)  &kp LS(LA(N8)) &trans
 //  (Tab)        â         ç         œ         ô         (w)                                   (j)        µ          _          ¨ (dead)    û          (Bksp)
 &trans           &s_q      &s_c      &s_o      &s_p      &trans                                &trans     &kp LA(M)  &kp LS(MINUS) &kp D_UMLAUT &s_y     &trans
 //  (Caps)       à         é         è         ê         ñ                                     (          )          î          ï           ù          (Enter)
