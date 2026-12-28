@@ -37,10 +37,25 @@ struct mark_central {
     uint8_t wpm;
 };
 
+enum mark_sheet {
+    MARK_SHEET_NONE,     /* nothing below the battery */
+    MARK_SHEET_ALTGR,    /* AltGr held: the AltGr signs of both hands */
+    MARK_SHEET_MAC,      /* Mac held: the Mac layer as little icons */
+    MARK_SHEET_FLASH,    /* PrtSc pressed: the screen flashes white */
+    MARK_SHEET_CAMERA,   /* ... then a little camera */
+};
+
+/* Key positions on the Sofle (keymap order), as the right half sees them. */
+#define MARK_POS_ALTGR 57
+#define MARK_POS_MAC 58
+#define MARK_POS_PRTSC 59
+
 struct mark_peripheral {
     bool connected;      /* link with the left half */
     uint8_t battery;
     bool charging;
+    enum mark_sheet sheet;
+    uint64_t pressed;    /* bit n = key position n held (right half only) */
 };
 
 /* fb[y][x] = 1 means a lit pixel. */
