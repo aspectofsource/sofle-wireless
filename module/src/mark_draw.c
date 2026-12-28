@@ -2,9 +2,10 @@
  * Mark's screens, drawn pixel by pixel (see mark_draw.h).
  *
  * Left (central), top to bottom: Bluetooth profile and link, battery,
- * layer name, modifiers S C A G (inverted while held), words per minute.
- * Right (peripheral): link with the left half and battery; the lower part is
- * left free for a picture later.
+ * layer name, CAPS (when Caps Lock is on), modifiers as Apple signs
+ * (inverted while held), words per minute.
+ * Right (peripheral): link with the left half and battery, at the same place
+ * as on the left, then Mount Kailash from the band's logo.
  */
 #include <string.h>
 
@@ -100,6 +101,84 @@ static const char *const BOLT[] = {
     "..#", ".#.", "###", ".#.", "#..",
 };
 
+/* Apple modifier signs, 7 x 7. */
+static const char *const SHIFT_SIGN[] = {
+    "...#...", "..#.#..", ".#...#.", "##...##", "..#.#..", "..#.#..", "..###..",
+};
+static const char *const CTRL_SIGN[] = {
+    ".......", ".......", "...#...", "..#.#..", ".#...#.", "#.....#", ".......",
+};
+static const char *const OPT_SIGN[] = {
+    ".......", "##..###", "..#....", "...#...", "....#..", ".....##", ".......",
+};
+static const char *const CMD_SIGN[] = {
+    "##...##", "#.#.#.#", ".#####.", "..#.#..", ".#####.", "#.#.#.#", "##...##",
+};
+
+/* Mount Kailash with its halo and the eye, after the band's logo (32 x 60). */
+static const char *const KAILASH[] = {
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".............#######............",
+    "..........####.....####.........",
+    ".........##...........##........",
+    "........##.............##.......",
+    ".......##...............##......",
+    "......##.......##........##.....",
+    "......#........##.........#.....",
+    "......#........##.........#.....",
+    ".....##........##.........##....",
+    ".....#........##.#.........#....",
+    ".....#........####.........#....",
+    ".....#.......###.##........#....",
+    ".....#.......#....#........#....",
+    ".....#......####.#.#.......#....",
+    ".....##.....###.#.##......##....",
+    "...........#####.#.##...........",
+    "...........#........#...........",
+    "..........######.#.#.#..........",
+    "..........#####.#.#.##..........",
+    ".........#####.#.#.#.##.........",
+    ".........#............#.........",
+    "........######.#.#.#.##.........",
+    "........#######.#.#.#.##........",
+    "........######.#.#.#.#.#........",
+    ".......##...............#.......",
+    ".......#######.#.#.#.#.##.......",
+    "......#######.#.#.#.#.#.##......",
+    "......########.#.#.#.#.#.#......",
+    ".....##...................#.....",
+    ".....#########.#.#.#.#.#.##.....",
+    "....#########.#.#.#.#.#.#.##....",
+    "....##########.#.#.#.#.#.#.#....",
+    "...##.......................#...",
+    "...#########.#.#.#.#.#.#.#.##...",
+    "..###########.#.#.#.#.#.#.#.##..",
+    "..##########.#.#.#.#.#.#.#.#.#..",
+    ".##...........................#.",
+    "...######..#.#.#...#.#.#...#.##.",
+    "####....####....####....####....",
+    "....####....####....####....####",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".............#####..............",
+    "...........##.....##............",
+    ".........##....#....##..........",
+    "........#.....###.....#.........",
+    ".........##....#....##..........",
+    "...........##.....##............",
+    ".............#####..............",
+    "................................",
+    "................................",
+    "................................",
+};
+
 /* Battery: 28 x 12 at scale 1, the knob on the right. */
 static void battery(fb_t fb, int y, uint8_t level, bool charging) {
     const int w = 26, h = 12, x = (MARK_W - (w + 2)) / 2;
@@ -125,15 +204,12 @@ static void battery(fb_t fb, int y, uint8_t level, bool charging) {
     }
 }
 
-/* One modifier letter in a 9 x 11 cell; inverted while held. */
-static void mod_cell(fb_t fb, int x, int y, char c, bool held) {
-    char t[2] = {c, 0};
+/* One modifier sign in a 9 x 11 cell; inverted while held. */
+static void mod_cell(fb_t fb, int x, int y, const char *const *sign, bool held) {
     if (held) {
         rect(fb, x, y, 9, 11, 1);
     }
-    const struct mark_glyph *g = glyph(c);
-    int gx = x + (9 - (g ? g->w : 4)) / 2;
-    text(fb, gx, y + 2, t, 1, held ? 0 : 1);
+    art(fb, x + 1, y + 2, sign, 7, 1, held ? 0 : 1);
 }
 
 void mark_draw_central(fb_t fb, const struct mark_central *s) {
@@ -172,13 +248,18 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
     }
     text_centered(fb, 42, name, 1);
 
-    /* 4. Modifiers: S C / A G. */
-    mod_cell(fb, 5, 66, 'S', s->mods & MARK_MOD_SHIFT);
-    mod_cell(fb, 18, 66, 'C', s->mods & MARK_MOD_CTRL);
-    mod_cell(fb, 5, 80, 'A', s->mods & MARK_MOD_ALT);
-    mod_cell(fb, 18, 80, 'G', s->mods & MARK_MOD_GUI);
+    /* 4. CAPS while Caps Lock is on. */
+    if (s->caps) {
+        text_centered(fb, 54, "CAPS", 1);
+    }
 
-    /* 5. Words per minute, big. */
+    /* 5. Modifiers: Shift Control / Option Command. */
+    mod_cell(fb, 5, 68, SHIFT_SIGN, s->mods & MARK_MOD_SHIFT);
+    mod_cell(fb, 18, 68, CTRL_SIGN, s->mods & MARK_MOD_CTRL);
+    mod_cell(fb, 5, 82, OPT_SIGN, s->mods & MARK_MOD_ALT);
+    mod_cell(fb, 18, 82, CMD_SIGN, s->mods & MARK_MOD_GUI);
+
+    /* 6. Words per minute, big. */
     char w[4];
     int v = s->wpm > 199 ? 199 : s->wpm;
     if (v >= 100) {
@@ -200,15 +281,17 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
 void mark_draw_peripheral(fb_t fb, const struct mark_peripheral *s) {
     memset(fb, 0, MARK_H * MARK_W);
 
-    /* Link with the left half: big Bluetooth sign with a tick or a cross. */
-    art(fb, 3, 8, BT, 9, 2, 1);
+    /* Link with the left half, where the left screen shows its Bluetooth line. */
+    art(fb, 7, 2, BT, 9, 1, 1);
     if (s->connected) {
-        art(fb, 15, 12, CHECK, 5, 2, 1);
+        art(fb, 15, 4, CHECK, 5, 1, 1);
     } else {
-        art(fb, 18, 12, CROSS, 5, 2, 1);
+        art(fb, 16, 4, CROSS, 5, 1, 1);
     }
 
-    battery(fb, 46, s->battery, s->charging);
+    /* Battery, at the same height as on the left. */
+    battery(fb, 20, s->battery, s->charging);
 
-    /* Lower part: free for a picture (step 3). */
+    /* Mount Kailash. */
+    art(fb, 0, 52, KAILASH, sizeof(KAILASH) / sizeof(KAILASH[0]), 1, 1);
 }

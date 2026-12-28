@@ -16,6 +16,7 @@ config MARK_SCREEN
     select LV_USE_IMG
     select LV_USE_CANVAS
     select ZMK_WPM if !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+    select ZMK_HID_INDICATORS if !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
 
 config MARK_SCREEN_TURN_OTHER_WAY
     bool "Turn the picture a quarter turn the other way"

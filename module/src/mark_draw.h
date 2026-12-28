@@ -20,7 +20,7 @@ enum mark_link {
     MARK_LINK_OPEN,      /* profile not paired yet */
 };
 
-/* Modifier bits, as on the screen: S C A G. */
+/* Modifier bits, shown as Apple signs: Shift, Control, Option, Command. */
 #define MARK_MOD_SHIFT 0x01
 #define MARK_MOD_CTRL 0x02
 #define MARK_MOD_ALT 0x04
@@ -32,6 +32,7 @@ struct mark_central {
     uint8_t battery;     /* 0 to 100 */
     bool charging;
     const char *layer;   /* layer name, e.g. "Ergo-L" */
+    bool caps;           /* Caps Lock on */
     uint8_t mods;        /* MARK_MOD_ bits */
     uint8_t wpm;
 };

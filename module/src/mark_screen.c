@@ -27,6 +27,8 @@
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/events/wpm_state_changed.h>
 #include <zmk/events/keycode_state_changed.h>
+#include <zmk/hid_indicators.h>
+#include <zmk/events/hid_indicators_changed.h>
 #if IS_ENABLED(CONFIG_ZMK_BLE)
 #include <zmk/ble.h>
 #include <zmk/events/ble_active_profile_changed.h>
@@ -194,6 +196,29 @@ static struct mark_mods_st mods_get(const zmk_event_t *eh) { return (struct mark
 ZMK_DISPLAY_WIDGET_LISTENER(mark_mods, struct mark_mods_st, mods_cb, mods_get)
 ZMK_SUBSCRIPTION(mark_mods, zmk_keycode_state_changed);
 
+/* ---- Caps Lock (the computer tells the keyboard) ---- */
+
+#define MARK_CAPS_LOCK_BIT 0x02 /* HID LED report: bit 0 Num Lock, bit 1 Caps Lock */
+
+struct mark_caps_st {
+    bool on;
+};
+
+static void caps_cb(struct mark_caps_st s) {
+    state.caps = s.on;
+    redraw();
+}
+
+static struct mark_caps_st caps_get(const zmk_event_t *eh) {
+    const struct zmk_hid_indicators_changed *ev = as_zmk_hid_indicators_changed(eh);
+    zmk_hid_indicators_t ind =
+        (ev != NULL) ? ev->indicators : zmk_hid_indicators_get_current_profile();
+    return (struct mark_caps_st){.on = (ind & MARK_CAPS_LOCK_BIT) != 0};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(mark_caps, struct mark_caps_st, caps_cb, caps_get)
+ZMK_SUBSCRIPTION(mark_caps, zmk_hid_indicators_changed);
+
 /* ---- Words per minute ---- */
 
 struct mark_wpm_st {
@@ -250,6 +275,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     mark_link_init();
     mark_layer_init();
     mark_mods_init();
+    mark_caps_init();
     mark_wpm_init();
 #else
     mark_periph_init();
