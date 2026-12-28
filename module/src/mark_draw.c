@@ -5,7 +5,9 @@
  * layer name, CAPS (when Caps Lock is on), modifiers as Apple signs
  * (inverted while held), words per minute.
  * Right (peripheral): link with the left half and battery, at the same place
- * as on the left; the space below is left free for now.
+ * as on the left. Below, while a right thumb key is held: AltGr = cheat sheet
+ * of the AltGr signs (both hands), Mac = the Mac layer as icons; the keys the
+ * right hand presses light up. PrtSc = a white flash, then a little camera.
  */
 #include <string.h>
 
@@ -190,11 +192,11 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
         text_centered(fb, 54, "CAPS", 1);
     }
 
-    /* 5. Modifiers: Command Shift / Option Control. */
+    /* 5. Modifiers: Command Shift / Control Option (as the left thumbs). */
     mod_cell(fb, 5, 68, CMD_SIGN, s->mods & MARK_MOD_GUI);
     mod_cell(fb, 18, 68, SHIFT_SIGN, s->mods & MARK_MOD_SHIFT);
-    mod_cell(fb, 5, 82, OPT_SIGN, s->mods & MARK_MOD_ALT);
-    mod_cell(fb, 18, 82, CTRL_SIGN, s->mods & MARK_MOD_CTRL);
+    mod_cell(fb, 5, 82, CTRL_SIGN, s->mods & MARK_MOD_CTRL);
+    mod_cell(fb, 18, 82, OPT_SIGN, s->mods & MARK_MOD_ALT);
 
     /* 6. Words per minute, big. */
     char w[4];
@@ -215,8 +217,99 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
     text_centered(fb, 104, w, 2);
 }
 
+/* ---- Cheat sheets on the right screen ---- */
+
+/* Little icons for the Mac layer, 5 x 7. */
+static const char *const I_NOTE[] = {"####.", "#..##", "#...#", "#.#.#", "#...#", "#.#.#", "#####"};
+static const char *const I_CONTROL[] = {".....", "##.##", "#####", ".....", "##.##", "#####", "....."};
+static const char *const I_DOCK[] = {".....", ".....", ".....", ".....", "#####", "#.#.#", "#####"};
+static const char *const I_EMOJI[] = {".###.", "#...#", "#.#.#", "#...#", "#.#.#", "#...#", ".###."};
+static const char *const I_BELL[] = {"..#..", ".###.", ".###.", ".###.", "#####", ".....", "..#.."};
+static const char *const I_FULL[] = {"##.##", "#...#", ".....", ".....", ".....", "#...#", "##.##"};
+static const char *const I_LOCK[] = {".###.", "#...#", "#...#", "#####", "##.##", "##.##", "#####"};
+static const char *const I_BT[] = {"..#..", "..##.", "#.#.#", ".###.", "#.#.#", "..##.", "..#.."};
+static const char *const I_MISSION[] = {"##.##", "##.##", ".....", "##.##", "##.##", ".....", "....."};
+static const char *const I_UP[] = {"..#..", ".###.", "#.#.#", "..#..", "..#..", "..#..", "..#.."};
+static const char *const I_LEFT[] = {".....", "..#..", ".#...", "#####", ".#...", "..#..", "....."};
+static const char *const I_DOWN[] = {"..#..", "..#..", "..#..", "..#..", "#.#.#", ".###.", "..#.."};
+static const char *const I_RIGHT[] = {".....", "..#..", "...#.", "#####", "...#.", "..#..", "....."};
+static const char *const I_DESKTOP[] = {"#####", "#...#", "#...#", "#...#", "#####", "..#..", ".###."};
+static const char *const I_GEAR[] = {"..#..", ".###.", "##.##", "#...#", "##.##", ".###.", "..#.."};
+
+static const char *const CAMERA[] = {
+    "....######......",
+    "...#......#.....",
+    "################",
+    "#..............#",
+    "#.....####.....#",
+    "#....#....#....#",
+    "#...#..##..#...#",
+    "#...#.#..#.#...#",
+    "#...#.#..#.#...#",
+    "#...#..##..#...#",
+    "#....#....#....#",
+    "#.....####.....#",
+    "#..............#",
+    "################",
+};
+
+/* One hand: 3 rows of 5 keys. Key positions (keymap order) and what to show. */
+struct cell {
+    uint8_t pos;
+    const char *sign;           /* AltGr sign */
+    const char *const *icon;    /* Mac icon, or NULL */
+};
+
+#define CELLS 15
+static const struct cell LEFT_HAND[CELLS] = {
+    {13, "^", I_NOTE}, {14, "<", I_CONTROL}, {15, ">", NULL}, {16, "$", NULL}, {17, "%", NULL},
+    {25, "{", I_DOCK}, {26, "(", NULL}, {27, ")", I_EMOJI}, {28, "}", I_BELL}, {29, "=", I_FULL},
+    {37, "~", NULL}, {38, "[", NULL}, {39, "]", NULL}, {40, "_", I_LOCK}, {41, "#", I_BT},
+};
+static const struct cell RIGHT_HAND[CELLS] = {
+    {18, "@", NULL}, {19, "&", I_MISSION}, {20, "*", I_UP}, {21, "'", NULL}, {22, "`", NULL},
+    {30, "\\", NULL}, {31, "+", I_LEFT}, {32, "-", I_DOWN}, {33, "/", I_RIGHT}, {34, "\"", NULL},
+    {44, "|", NULL}, {45, "!", I_DESKTOP}, {46, ";", NULL}, {47, ":", I_GEAR}, {48, "?", NULL},
+};
+
+/* A block of 5 x 3 cells (6 x 10 px each) starting at y. */
+static void sheet_block(fb_t fb, int y, const struct cell *cells, bool mac, uint64_t pressed,
+                        bool live) {
+    for (int i = 0; i < CELLS; i++) {
+        int cx = 1 + (i % 5) * 6, cy = y + (i / 5) * 10;
+        bool lit = live && (pressed >> cells[i].pos) & 1;
+        if (lit) {
+            rect(fb, cx, cy, 6, 10, 1);
+        }
+        if (mac) {
+            if (cells[i].icon) {
+                art(fb, cx, cy + 1, cells[i].icon, 7, 1, lit ? 0 : 1);
+            } else if (!lit) {
+                px(fb, cx + 2, cy + 5, 1); /* a dot: nothing here */
+            }
+        } else {
+            const struct mark_glyph *g = glyph(cells[i].sign[0]);
+            int w = g ? g->w : 1;
+            text(fb, cx + (6 - w) / 2, cy + 1, cells[i].sign, 1, lit ? 0 : 1);
+        }
+    }
+}
+
+static void sheet(fb_t fb, const struct mark_peripheral *s) {
+    bool mac = s->sheet == MARK_SHEET_MAC;
+    text_centered(fb, 40, mac ? "Mac" : "AltGr", 1);
+    sheet_block(fb, 56, LEFT_HAND, mac, s->pressed, false);
+    rect(fb, 2, 88, 28, 1, 1); /* line between the hands */
+    sheet_block(fb, 92, RIGHT_HAND, mac, s->pressed, true);
+}
+
 void mark_draw_peripheral(fb_t fb, const struct mark_peripheral *s) {
     memset(fb, 0, MARK_H * MARK_W);
+
+    if (s->sheet == MARK_SHEET_FLASH) {
+        rect(fb, 0, 0, MARK_W, MARK_H, 1);
+        return;
+    }
 
     /* Link with the left half, where the left screen shows its Bluetooth line. */
     art(fb, 7, 2, BT, 9, 1, 1);
@@ -229,5 +322,15 @@ void mark_draw_peripheral(fb_t fb, const struct mark_peripheral *s) {
     /* Battery, at the same height as on the left. */
     battery(fb, 20, s->battery, s->charging);
 
-    /* Below: left free for now. */
+    switch (s->sheet) {
+    case MARK_SHEET_ALTGR:
+    case MARK_SHEET_MAC:
+        sheet(fb, s);
+        break;
+    case MARK_SHEET_CAMERA:
+        art(fb, 8, 60, CAMERA, sizeof(CAMERA) / sizeof(CAMERA[0]), 1, 1);
+        break;
+    default:
+        break;
+    }
 }
