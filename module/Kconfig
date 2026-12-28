@@ -7,3 +7,20 @@ config ZMK_BEHAVIOR_SCREEN_BRIGHTNESS
     bool
     default y
     depends on DT_HAS_ZMK_BEHAVIOR_SCREEN_BRIGHTNESS_ENABLED
+
+# Mark's screens (module/src/mark_screen.c): TheKeebLab-style standing screens.
+config MARK_SCREEN
+    bool "Mark's status screens"
+    default y
+    depends on ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_IMG
+    select LV_USE_CANVAS
+    select ZMK_WPM if !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+config MARK_SCREEN_TURN_OTHER_WAY
+    bool "Turn the picture a quarter turn the other way"
+    depends on MARK_SCREEN
+
+config MARK_SCREEN_INVERT
+    bool "Swap lit and dark pixels"
+    depends on MARK_SCREEN
