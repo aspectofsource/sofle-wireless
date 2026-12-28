@@ -131,21 +131,13 @@
             bindings = <&shot_win>, <&kp>;
         };
 
-        // Mac layer arrows: plain = arrow; Shift = Page Up/Down (up/down only);
-        // Option = Ctrl+Option+Cmd + arrow (window tiling signal); Ctrl passes through
-        // (Ctrl + ←/→ = desktop, Ctrl + ↑ = Mission Control, Ctrl + ↓ = app windows).
-        m_up_o: m_up_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&kp UP>, <&kp LC(LA(LG(UP)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+        // Mac layer arrows: plain arrows, like on the Magic Keyboard, so Ctrl / Option / Cmd
+        // reach macOS and Rectangle unchanged (Ctrl+Option + arrows = window halves).
+        // Only Shift on up/down = Page Up/Down.
         m_up: m_up { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&m_up_o>, <&kp PG_UP>; mods = <(MOD_LSFT|MOD_RSFT)>; };
-        m_dn_o: m_dn_o { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&kp DOWN>, <&kp LC(LA(LG(DOWN)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+            bindings = <&kp UP>, <&kp PG_UP>; mods = <(MOD_LSFT|MOD_RSFT)>; };
         m_dn: m_dn { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&m_dn_o>, <&kp PG_DN>; mods = <(MOD_LSFT|MOD_RSFT)>; };
-        m_lt: m_lt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&kp LEFT>, <&kp LC(LA(LG(LEFT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
-        m_rt: m_rt { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
-            bindings = <&kp RIGHT>, <&kp LC(LA(LG(RIGHT)))>; mods = <(MOD_LALT|MOD_RALT)>; };
+            bindings = <&kp DOWN>, <&kp PG_DN>; mods = <(MOD_LSFT|MOD_RSFT)>; };
         // Mac + a = Dock (Ctrl+F3); Mac + Shift + a = Apps (F18).
         m_a: m_a { compatible = "zmk,behavior-mod-morph"; #binding-cells = <0>;
             bindings = <&kp LC(F3)>, <&kp F18>; mods = <(MOD_LSFT|MOD_RSFT)>; };
@@ -329,7 +321,7 @@
 //  (Tab)        q: Quick Note        c: status menus (⌃F8)   (o)    (p)    (w)                   (j)        m: Mission Control  d: ↑   (★)     (y)        (Bksp)
 &none            &kp LC(LA(LG(Q)))    &kp LC(F8)           &none  &none  &none                 &none      &kp LC(UP)  &m_up      &none      &none      &none
 //  (Caps)       a: Dock / ⇧ Apps  (s)  e: emoji          n: Notifications     f: full screen  (l)        r: ←       t: ↓       i: →        (u)        (Enter)
-&none            &m_a      &none     &kp LC(LG(SPACE)) &kp LC(LA(LG(N))) &kp LC(LG(F))         &none      &m_lt      &m_dn      &m_rt       &none      &none
+&none            &m_a      &none     &kp LC(LG(SPACE)) &kp LC(LA(LG(N))) &kp LC(LG(F))         &none      &kp LEFT   &m_dn      &kp RIGHT       &none      &none
 //  (Shift)      (z)       (x)       (-)       v: lock   b: BT reset (hold 1 s) [knobs]        (.)        h: desktop (.)     ,: Réglages            (k)        (Shift)
 &none            &none     &none     &none     &kp LC(LG(Q)) &bt_safe BT_CLR_CMD 0 &trans &trans &none    &kp F11    &none      &kp LC(LA(LG(R)))      &none      &none
 //                     thumbs unchanged (so Ctrl / Shift / Option + Mac + ... work); Mac + Bksp does nothing
