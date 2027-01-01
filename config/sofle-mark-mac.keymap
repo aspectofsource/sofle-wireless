@@ -114,6 +114,8 @@
             bindings = <&kp RIGHT>, <&kp LA(RIGHT)>;
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
+        // Right knob press: tap = Cmd+Left (start of line), hold = Cmd+Right (end of line).
+        // Not Home/End: many Mac apps (WhatsApp...) ignore those. Shift + press selects.
         // Counter-clockwise first, like the other knobs on these Sofles.
         knob_text: knob_text {
             compatible = "zmk,behavior-sensor-rotate";
@@ -428,7 +430,7 @@
 //  / \          Q         S         D         F         G                                     H          J          K          L           M          *
 &b_slash         &kp Q     &kp S     &kp D     &kp F     &kp G                                 &kp H      &kp J      &kp K      &kp L       &kp M      &b_star
 //  <            W         X         C         V         B     [left knob]    [right knob]     N          .          ,          :           ;          ^
-&b_less          &kp W     &kp X     &kp C     &kp V     &kp B &ht C_MUTE C_PP &ht END HOME    &kp N      &b_dot     &b_comma   &b_colon    &b_semi    &b_circ
+&b_less          &kp W     &kp X     &kp C     &kp V     &kp B &ht C_MUTE C_PP &ht LG(RIGHT) LG(LEFT)    &kp N      &b_dot     &b_comma   &b_colon    &b_semi    &b_circ
 //                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Mac        PrtSc
                        &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGA    &mo MAC    &impr LG(LS(N4)) LG(LS(N4))
             >;
@@ -449,7 +451,7 @@
 //  Caps (temp)  A         S         E         N         F                                     L          R          T          I           U          Enter (temporary)
 &kp CAPS         &kp A     &kp S     &kp E     &kp N     &kp F                                 &kp L      &kp R      &kp T      &kp I       &kp U      &kp RET
 //  Shift (temp) Z         X         - ?       V         B     [left knob]    [right knob]     . :        H          G          , ;         K          Shift (temporary)
-&kp LSHFT        &kp Z     &kp X     &e_minus   &kp V    &kp B &ht C_MUTE C_PP &ht END HOME    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
+&kp LSHFT        &kp Z     &kp X     &e_minus   &kp V    &kp B &ht C_MUTE C_PP &ht LG(RIGHT) LG(LEFT)    &e_dot     &kp H      &kp G      &e_comma    &kp K      &kp RSHFT
 //                     Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Mac        PrtSc
                        &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &mo AGR    &mo MAC    &impr LG(LS(N4)) LG(LS(N4))
             >;
