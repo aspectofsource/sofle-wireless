@@ -461,7 +461,7 @@
         };
 
         star_layer {
-            display-name = "Star";
+            display-name = "Ergo-L"; // ★ is part of Ergo-L: the screen keeps saying Ergo-L
             // One shot after ★: the next key gives the Ergo-L dead-key character.
             // Keys without a ★ character type themselves.
             bindings = <
