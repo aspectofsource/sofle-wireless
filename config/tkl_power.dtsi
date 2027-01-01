@@ -3,9 +3,10 @@
  * defines first:
  * - TKL_WAKE_ROW, TKL_WAKE_COL: pro_micro pins of the top outer corner key (the
  *   wake-up key), the same on both halves;
- * - TKL_OFF_KEYS: key positions of the left half's top-left and bottom-left keys.
+ * - TKL_OFF_KEYS: key positions of the left half's top-left and bottom-left keys;
+ * - TKL_OFF_LAYERS (optional, default 0): the layers where switch-off works.
  *
- * Switch-off = press both together on the base layer and hold: nothing happens for
+ * Switch-off = press both together on a base layer and hold: nothing happens for
  * 2 s (letting go of either key, or any other key, before then cancels), then
  * &soft_off switches the right half off at once and the left half when both keys
  * are up (slow-release: the top-left key is the left half's wake-up key,
@@ -14,6 +15,10 @@
  */
 
 #include <dt-bindings/gpio/gpio.h>
+
+#ifndef TKL_OFF_LAYERS
+#define TKL_OFF_LAYERS 0
+#endif
 
 / {
     behaviors {
@@ -36,7 +41,7 @@
         tkl_switch_off {
             key-positions = <TKL_OFF_KEYS>;
             bindings = <&tkl_off 0 0>;
-            layers = <0>;
+            layers = <TKL_OFF_LAYERS>;
             slow-release;
             require-prior-idle-ms = <150>;
         };
