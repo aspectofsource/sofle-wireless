@@ -6,8 +6,8 @@
  * (inverted while held), words per minute.
  * Right (peripheral): link with the left half and battery, at the same place
  * as on the left. Below, while a right thumb key is held: AltGr = cheat sheet
- * of the AltGr signs (both hands), Mac = the Mac layer as icons; the keys the
- * right hand presses light up. PrtSc = a white flash, then a little camera.
+ * of the AFNOR AltGr signs (both hands), Nav = desktops and arrows, Fn =
+ * Apple's Fn shortcuts as icons; the keys the right hand presses light up.
  */
 #include <string.h>
 
@@ -219,97 +219,97 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
 
 /* ---- Cheat sheets on the right screen ---- */
 
-/* Little icons for the Mac layer, 5 x 7. */
+/* Little icons for the Nav and Fn sheets, 5 x 7. */
 static const char *const I_NOTE[] = {"####.", "#..##", "#...#", "#.#.#", "#...#", "#.#.#", "#####"};
 static const char *const I_CONTROL[] = {".....", "##.##", "#####", ".....", "##.##", "#####", "....."};
 static const char *const I_DOCK[] = {".....", ".....", ".....", ".....", "#####", "#.#.#", "#####"};
 static const char *const I_EMOJI[] = {".###.", "#...#", "#.#.#", "#...#", "#.#.#", "#...#", ".###."};
 static const char *const I_BELL[] = {"..#..", ".###.", ".###.", ".###.", "#####", ".....", "..#.."};
 static const char *const I_FULL[] = {"##.##", "#...#", ".....", ".....", ".....", "#...#", "##.##"};
-static const char *const I_LOCK[] = {".###.", "#...#", "#...#", "#####", "##.##", "##.##", "#####"};
 static const char *const I_BT[] = {"..#..", "..##.", "#.#.#", ".###.", "#.#.#", "..##.", "..#.."};
-static const char *const I_MISSION[] = {"##.##", "##.##", ".....", "##.##", "##.##", ".....", "....."};
 static const char *const I_UP[] = {"..#..", ".###.", "#.#.#", "..#..", "..#..", "..#..", "..#.."};
 static const char *const I_LEFT[] = {".....", "..#..", ".#...", "#####", ".#...", "..#..", "....."};
 static const char *const I_DOWN[] = {"..#..", "..#..", "..#..", "..#..", "#.#.#", ".###.", "..#.."};
 static const char *const I_RIGHT[] = {".....", "..#..", "...#.", "#####", "...#.", "..#..", "....."};
 static const char *const I_DESKTOP[] = {"#####", "#...#", "#...#", "#...#", "#####", "..#..", ".###."};
-static const char *const I_GEAR[] = {"..#..", ".###.", "##.##", "#...#", "##.##", ".###.", "..#.."};
 
-static const char *const CAMERA[] = {
-    "....######......",
-    "...#......#.....",
-    "################",
-    "#..............#",
-    "#.....####.....#",
-    "#....#....#....#",
-    "#...#..##..#...#",
-    "#...#.#..#.#...#",
-    "#...#.#..#.#...#",
-    "#...#..##..#...#",
-    "#....#....#....#",
-    "#.....####.....#",
-    "#..............#",
-    "################",
-};
-
-/* One hand: 3 rows of 5 keys. Key positions (keymap order) and what to show. */
+/* One hand: 4 rows of 5 keys. Key positions (keymap order) and what to show. */
 struct cell {
     uint8_t pos;
-    const char *sign;           /* AltGr sign */
-    const char *const *icon;    /* Mac icon, or NULL */
+    const char *altgr;           /* AltGr sign (see the extra signs in mark_font.h) */
+    const char *nav;             /* desktop key, or NULL */
+    const char *const *nav_icon; /* Nav icon, or NULL */
+    const char *const *globe;    /* Fn shortcut icon, or NULL */
 };
 
-#define CELLS 15
+#define CELLS 20
 static const struct cell LEFT_HAND[CELLS] = {
-    {13, "^", I_NOTE}, {14, "<", I_CONTROL}, {15, ">", NULL}, {16, "$", NULL}, {17, "%", NULL},
-    {25, "{", I_DOCK}, {26, "(", NULL}, {27, ")", I_EMOJI}, {28, "}", I_BELL}, {29, "=", I_FULL},
-    {37, "~", NULL}, {38, "[", NULL}, {39, "]", NULL}, {40, "_", I_LOCK}, {41, "#", I_BT},
+    /* à é è ê ( */
+    {1, "\x01", "2", NULL, NULL}, {2, "\x02", "3", NULL, NULL}, {3, "`", "4", NULL, NULL},
+    {4, "&", "5", NULL, NULL}, {5, "[", "6", NULL, NULL},
+    /* A Z E R T */
+    {13, "\x03", NULL, NULL, I_DOCK}, {14, "\x04", NULL, NULL, NULL},
+    {15, "\x05", NULL, NULL, I_EMOJI}, {16, NULL, NULL, NULL, NULL}, {17, "{", NULL, NULL, NULL},
+    /* Q S D F G */
+    {25, NULL, NULL, NULL, I_NOTE}, {26, "\x06", NULL, NULL, NULL}, {27, "$", NULL, NULL, NULL},
+    {28, NULL, NULL, NULL, I_FULL}, {29, NULL, NULL, NULL, NULL},
+    /* W X C V B */
+    {37, NULL, NULL, NULL, NULL}, {38, NULL, NULL, NULL, NULL}, {39, "\x07", NULL, NULL, I_CONTROL},
+    {40, NULL, NULL, NULL, NULL}, {41, NULL, NULL, I_BT, NULL},
 };
 static const struct cell RIGHT_HAND[CELLS] = {
-    {18, "@", NULL}, {19, "&", I_MISSION}, {20, "*", I_UP}, {21, "'", NULL}, {22, "`", NULL},
-    {30, "\\", NULL}, {31, "+", I_LEFT}, {32, "-", I_DOWN}, {33, "/", I_RIGHT}, {34, "\"", NULL},
-    {44, "|", NULL}, {45, "!", I_DESKTOP}, {46, ";", NULL}, {47, ":", I_GEAR}, {48, "?", NULL},
+    /* ) ‘ ’ « » */
+    {6, "]", "7", NULL, NULL}, {7, NULL, "8", NULL, NULL}, {8, "_", "9", NULL, NULL},
+    {9, "\x08", "0", NULL, NULL}, {10, "\x09", "-", NULL, NULL},
+    /* Y U I O P */
+    {18, "}", NULL, NULL, NULL}, {19, "\x0a", NULL, NULL, NULL}, {20, NULL, NULL, I_UP, NULL},
+    {21, "\x0b", NULL, NULL, NULL}, {22, "%", NULL, NULL, NULL},
+    /* H J K L M */
+    {30, NULL, NULL, NULL, I_DESKTOP}, {31, NULL, NULL, I_LEFT, NULL},
+    {32, NULL, NULL, I_DOWN, NULL}, {33, "|", NULL, I_RIGHT, NULL}, {34, NULL, NULL, NULL, NULL},
+    /* N . , : ; */
+    {44, "~", NULL, NULL, I_BELL}, {45, "\x0c", NULL, NULL, NULL}, {46, "\x0d", NULL, NULL, NULL},
+    {47, "\x0e", NULL, NULL, NULL}, {48, NULL, NULL, NULL, NULL},
 };
 
-/* A block of 5 x 3 cells (6 x 10 px each) starting at y. */
-static void sheet_block(fb_t fb, int y, const struct cell *cells, bool mac, uint64_t pressed,
-                        bool live) {
+/* A block of 5 x 4 cells (6 x 10 px each) starting at y. */
+static void sheet_block(fb_t fb, int y, const struct cell *cells, enum mark_sheet kind,
+                        uint64_t pressed, bool live) {
     for (int i = 0; i < CELLS; i++) {
+        const struct cell *c = &cells[i];
         int cx = 1 + (i % 5) * 6, cy = y + (i / 5) * 10;
-        bool lit = live && (pressed >> cells[i].pos) & 1;
+        bool lit = live && ((pressed >> c->pos) & 1);
+        const char *sign = kind == MARK_SHEET_ALTGR ? c->altgr : kind == MARK_SHEET_NAV ? c->nav : NULL;
+        const char *const *icon = kind == MARK_SHEET_NAV     ? c->nav_icon
+                                  : kind == MARK_SHEET_FN ? c->globe
+                                                             : NULL;
         if (lit) {
             rect(fb, cx, cy, 6, 10, 1);
         }
-        if (mac) {
-            if (cells[i].icon) {
-                art(fb, cx, cy + 1, cells[i].icon, 7, 1, lit ? 0 : 1);
-            } else if (!lit) {
-                px(fb, cx + 2, cy + 5, 1); /* a dot: nothing here */
-            }
-        } else {
-            const struct mark_glyph *g = glyph(cells[i].sign[0]);
+        if (icon) {
+            art(fb, cx, cy + 1, icon, 7, 1, lit ? 0 : 1);
+        } else if (sign) {
+            const struct mark_glyph *g = glyph(sign[0]);
             int w = g ? g->w : 1;
-            text(fb, cx + (6 - w) / 2, cy + 1, cells[i].sign, 1, lit ? 0 : 1);
+            text(fb, cx + (6 - w) / 2, cy + 1, sign, 1, lit ? 0 : 1);
+        } else if (!lit) {
+            px(fb, cx + 2, cy + 5, 1); /* a dot: nothing here */
         }
     }
 }
 
 static void sheet(fb_t fb, const struct mark_peripheral *s) {
-    bool mac = s->sheet == MARK_SHEET_MAC;
-    text_centered(fb, 40, mac ? "Mac" : "AltGr", 1);
-    sheet_block(fb, 56, LEFT_HAND, mac, s->pressed, false);
-    rect(fb, 2, 88, 28, 1, 1); /* line between the hands */
-    sheet_block(fb, 92, RIGHT_HAND, mac, s->pressed, true);
+    const char *title = s->sheet == MARK_SHEET_NAV     ? "Nav"
+                        : s->sheet == MARK_SHEET_FN ? "Fn"
+                                                       : "AltGr";
+    text_centered(fb, 34, title, 1);
+    sheet_block(fb, 45, LEFT_HAND, s->sheet, s->pressed, false);
+    rect(fb, 2, 86, 28, 1, 1); /* line between the hands */
+    sheet_block(fb, 88, RIGHT_HAND, s->sheet, s->pressed, true);
 }
 
 void mark_draw_peripheral(fb_t fb, const struct mark_peripheral *s) {
     memset(fb, 0, MARK_H * MARK_W);
-
-    if (s->sheet == MARK_SHEET_FLASH) {
-        rect(fb, 0, 0, MARK_W, MARK_H, 1);
-        return;
-    }
 
     /* Link with the left half, where the left screen shows its Bluetooth line. */
     art(fb, 7, 2, BT, 9, 1, 1);
@@ -322,15 +322,7 @@ void mark_draw_peripheral(fb_t fb, const struct mark_peripheral *s) {
     /* Battery, at the same height as on the left. */
     battery(fb, 20, s->battery, s->charging);
 
-    switch (s->sheet) {
-    case MARK_SHEET_ALTGR:
-    case MARK_SHEET_MAC:
+    if (s->sheet != MARK_SHEET_NONE) {
         sheet(fb, s);
-        break;
-    case MARK_SHEET_CAMERA:
-        art(fb, 8, 60, CAMERA, sizeof(CAMERA) / sizeof(CAMERA[0]), 1, 1);
-        break;
-    default:
-        break;
     }
 }

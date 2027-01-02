@@ -31,7 +31,7 @@ struct mark_central {
     uint8_t profile;     /* 1, 2, 3 ... as shown */
     uint8_t battery;     /* 0 to 100 */
     bool charging;
-    const char *layer;   /* layer name, e.g. "Ergo-L" */
+    const char *layer;   /* layer name, e.g. "AZERTY" */
     bool caps;           /* Caps Lock on */
     uint8_t mods;        /* MARK_MOD_ bits */
     uint8_t wpm;
@@ -40,15 +40,14 @@ struct mark_central {
 enum mark_sheet {
     MARK_SHEET_NONE,     /* nothing below the battery */
     MARK_SHEET_ALTGR,    /* AltGr held: the AltGr signs of both hands */
-    MARK_SHEET_MAC,      /* Mac held: the Mac layer as little icons */
-    MARK_SHEET_FLASH,    /* PrtSc pressed: the screen flashes white */
-    MARK_SHEET_CAMERA,   /* ... then a little camera */
+    MARK_SHEET_NAV,      /* Nav held: desktops and arrows */
+    MARK_SHEET_FN,       /* Fn held: Apple's Fn shortcuts as little icons */
 };
 
 /* Key positions on the Sofle (keymap order), as the right half sees them. */
 #define MARK_POS_ALTGR 57
-#define MARK_POS_MAC 58
-#define MARK_POS_PRTSC 59
+#define MARK_POS_NAV 58
+#define MARK_POS_FN 59
 
 struct mark_peripheral {
     bool connected;      /* link with the left half */

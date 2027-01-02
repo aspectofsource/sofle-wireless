@@ -259,39 +259,22 @@ ZMK_DISPLAY_WIDGET_LISTENER(mark_periph, struct mark_periph_st, periph_cb, perip
 ZMK_SUBSCRIPTION(mark_periph, zmk_split_peripheral_status_changed);
 
 
-/* ---- Right thumb keys: cheat sheets and the PrtSc flash ---- */
+/* ---- Right thumb keys: cheat sheets ---- */
 
 static atomic_t pressed_lo, pressed_hi; /* key positions held, 0..31 and 32..63 */
-static int64_t flash_start;            /* uptime when PrtSc was pressed, 0 = none */
-
-#define FLASH_MS 120
-#define CAMERA_MS 1200
-
-static void sheet_update(void);
-static void sheet_tick_cb(struct k_work *work) { sheet_update(); }
-static K_WORK_DELAYABLE_DEFINE(sheet_tick, sheet_tick_cb);
 
 /* On the display thread: choose what to show below the battery. */
 static void sheet_update(void) {
     uint64_t held = ((uint64_t)(uint32_t)atomic_get(&pressed_hi) << 32) |
                     (uint32_t)atomic_get(&pressed_lo);
     enum mark_sheet sheet = MARK_SHEET_NONE;
-    int64_t since = flash_start ? k_uptime_get() - flash_start : -1;
 
-    if (since >= 0 && since < FLASH_MS) {
-        sheet = MARK_SHEET_FLASH;
-        k_work_reschedule_for_queue(zmk_display_work_q(), &sheet_tick, K_MSEC(FLASH_MS - since));
-    } else if (since >= 0 && since < FLASH_MS + CAMERA_MS) {
-        sheet = MARK_SHEET_CAMERA;
-        k_work_reschedule_for_queue(zmk_display_work_q(), &sheet_tick,
-                                    K_MSEC(FLASH_MS + CAMERA_MS - since));
-    } else {
-        flash_start = 0;
-        if (held & BIT64(MARK_POS_ALTGR)) {
-            sheet = MARK_SHEET_ALTGR;
-        } else if (held & BIT64(MARK_POS_MAC)) {
-            sheet = MARK_SHEET_MAC;
-        }
+    if (held & BIT64(MARK_POS_ALTGR)) {
+        sheet = MARK_SHEET_ALTGR;
+    } else if (held & BIT64(MARK_POS_NAV)) {
+        sheet = MARK_SHEET_NAV;
+    } else if (held & BIT64(MARK_POS_FN)) {
+        sheet = MARK_SHEET_FN;
     }
     if (sheet != state.sheet || held != state.pressed) {
         state.sheet = sheet;
@@ -312,9 +295,6 @@ static int mark_keys_listener(const zmk_event_t *eh) {
     atomic_val_t bit = BIT(ev->position % 32);
     if (ev->state) {
         atomic_or(word, bit);
-        if (ev->position == MARK_POS_PRTSC) {
-            flash_start = k_uptime_get();
-        }
     } else {
         atomic_and(word, ~bit);
     }
