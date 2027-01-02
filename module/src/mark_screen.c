@@ -273,8 +273,8 @@ static void sheet_update(void) {
         sheet = MARK_SHEET_ALTGR;
     } else if (held & BIT64(MARK_POS_NAV)) {
         sheet = MARK_SHEET_NAV;
-    } else if (held & BIT64(MARK_POS_GLOBE)) {
-        sheet = MARK_SHEET_GLOBE;
+    } else if (held & BIT64(MARK_POS_FN)) {
+        sheet = MARK_SHEET_FN;
     }
     if (sheet != state.sheet || held != state.pressed) {
         state.sheet = sheet;

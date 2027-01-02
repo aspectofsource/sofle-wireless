@@ -18,8 +18,8 @@
 //
 // Thumbs:
 //   left  (outer -> inner): Ctrl, Option, Cmd, Shift, Backspace
-//   right (inner -> outer): Space, Shift, AltGr, Nav, Globe
-// Globe works like Apple's Globe key with letters: N notifications, F full screen, E emoji,
+//   right (inner -> outer): Space, Shift, AltGr, Nav, Fn
+// Fn (ZMK calls it GLOBE) works like the fn key of a Magic Keyboard with letters: N notifications, F full screen, E emoji,
 // A Dock, Q Quick Note, C Control Center, H desktop. Screenshots: Cmd+Shift+4 (Apple's own).
 // Outer columns as on the Magic Keyboard: Tab, Caps Lock, < on the left; - and / on the right.
 // Only ^ sits elsewhere (bottom right); + and * are Nav + the - and / keys.
@@ -216,7 +216,7 @@
 &kp CAPS  &kp A     &kp S     &kp D     &kp F     &kp G                                   &kp H     &kp J     &kp K     &kp L     &kp SEMI  &kp SQT
 //  < >       W         X         C         V         B     [left knob]    [right knob]       N         . ?       , !       : …       ; =       ^ ¨ (dead)
 &kp NUBS  &kp Z     &kp X     &kp C     &kp V     &kp B  &ht C_MUTE C_PP  &ht LG(RIGHT) LG(LEFT)  &kp N  &kp M  &kp COMMA &kp DOT   &kp FSLH  &kp EQUAL
-//                  Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Nav        Globe
+//                  Ctrl       Option     Cmd        Shift      Bksp      Space      Shift      AltGr      Nav        Fn
                     &kp LCTRL  &kp LALT   &kp LGUI   &kp LSHFT  &bksp     &kp SPACE  &kp RSHFT  &kp RALT   &mo NAV    &kp GLOBE
             >;
             // Left knob: volume. Right knob: letter by letter, with Shift word by word.

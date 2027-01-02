@@ -41,13 +41,13 @@ enum mark_sheet {
     MARK_SHEET_NONE,     /* nothing below the battery */
     MARK_SHEET_ALTGR,    /* AltGr held: the AltGr signs of both hands */
     MARK_SHEET_NAV,      /* Nav held: desktops and arrows */
-    MARK_SHEET_GLOBE,    /* Globe held: Apple's Globe shortcuts as little icons */
+    MARK_SHEET_FN,       /* Fn held: Apple's Fn shortcuts as little icons */
 };
 
 /* Key positions on the Sofle (keymap order), as the right half sees them. */
 #define MARK_POS_ALTGR 57
 #define MARK_POS_NAV 58
-#define MARK_POS_GLOBE 59
+#define MARK_POS_FN 59
 
 struct mark_peripheral {
     bool connected;      /* link with the left half */

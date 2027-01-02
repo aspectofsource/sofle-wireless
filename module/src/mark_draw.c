@@ -6,8 +6,8 @@
  * (inverted while held), words per minute.
  * Right (peripheral): link with the left half and battery, at the same place
  * as on the left. Below, while a right thumb key is held: AltGr = cheat sheet
- * of the AFNOR AltGr signs (both hands), Nav = desktops and arrows, Globe =
- * Apple's Globe shortcuts as icons; the keys the right hand presses light up.
+ * of the AFNOR AltGr signs (both hands), Nav = desktops and arrows, Fn =
+ * Apple's Fn shortcuts as icons; the keys the right hand presses light up.
  */
 #include <string.h>
 
@@ -219,7 +219,7 @@ void mark_draw_central(fb_t fb, const struct mark_central *s) {
 
 /* ---- Cheat sheets on the right screen ---- */
 
-/* Little icons for the Nav and Globe sheets, 5 x 7. */
+/* Little icons for the Nav and Fn sheets, 5 x 7. */
 static const char *const I_NOTE[] = {"####.", "#..##", "#...#", "#.#.#", "#...#", "#.#.#", "#####"};
 static const char *const I_CONTROL[] = {".....", "##.##", "#####", ".....", "##.##", "#####", "....."};
 static const char *const I_DOCK[] = {".....", ".....", ".....", ".....", "#####", "#.#.#", "#####"};
@@ -239,7 +239,7 @@ struct cell {
     const char *altgr;           /* AltGr sign (see the extra signs in mark_font.h) */
     const char *nav;             /* desktop key, or NULL */
     const char *const *nav_icon; /* Nav icon, or NULL */
-    const char *const *globe;    /* Globe shortcut icon, or NULL */
+    const char *const *globe;    /* Fn shortcut icon, or NULL */
 };
 
 #define CELLS 20
@@ -281,7 +281,7 @@ static void sheet_block(fb_t fb, int y, const struct cell *cells, enum mark_shee
         bool lit = live && ((pressed >> c->pos) & 1);
         const char *sign = kind == MARK_SHEET_ALTGR ? c->altgr : kind == MARK_SHEET_NAV ? c->nav : NULL;
         const char *const *icon = kind == MARK_SHEET_NAV     ? c->nav_icon
-                                  : kind == MARK_SHEET_GLOBE ? c->globe
+                                  : kind == MARK_SHEET_FN ? c->globe
                                                              : NULL;
         if (lit) {
             rect(fb, cx, cy, 6, 10, 1);
@@ -300,7 +300,7 @@ static void sheet_block(fb_t fb, int y, const struct cell *cells, enum mark_shee
 
 static void sheet(fb_t fb, const struct mark_peripheral *s) {
     const char *title = s->sheet == MARK_SHEET_NAV     ? "Nav"
-                        : s->sheet == MARK_SHEET_GLOBE ? "Globe"
+                        : s->sheet == MARK_SHEET_FN ? "Fn"
                                                        : "AltGr";
     text_centered(fb, 34, title, 1);
     sheet_block(fb, 45, LEFT_HAND, s->sheet, s->pressed, false);
